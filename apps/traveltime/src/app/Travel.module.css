@@ -628,3 +628,5 @@
   .timeline details[open] summary > button:has(> .stationTime) { transform: rotate(-3deg); }
   .stationClock { font-size: 11px; }
 }
+
+.timeHeading { font-size: 14px; font-weight: 600; margin: 8px 0 0; }

@@ -79,9 +79,9 @@ export default function BookingForm({
             timeZone: zone,
             utcOffset: editedUtcOffset(original, date, time, zone, String(data.get(`offset${index}`) ?? "")),
             timeMeaning: bookingTimeMeaning(role, time),
-            placeName: String(data.get(`place${index}`)),
-            address: String(data.get(`address${index}`) ?? ""),
-            mapEmbedUrl: parseMapEmbedUrl(String(data.get(`map${index}`) ?? "")),
+            placeName: String(data.get(`place${stay ? 0 : index}`)),
+            address: String(data.get(`address${stay ? 0 : index}`) ?? ""),
+            mapEmbedUrl: parseMapEmbedUrl(String(data.get(`map${stay ? 0 : index}`) ?? "")),
             timelineTime: plannedTime || null,
             timelineUtcOffset: editedUtcOffset(original ? timelinePoint(original) : undefined, plannedDate, plannedTime, zone, String(data.get(`timelineOffset${index}`) ?? "")),
             timelineDate: plannedTime ? plannedDate : null,
@@ -138,6 +138,7 @@ export default function BookingForm({
             return (
               <fieldset className={styles.point} key={role}>
                 <legend>{label(role)}</legend>
+<div className={styles.timeHeading}>{label(bookingTimeLabel(role))}</div>
 <DateTimeRow>
                 <label>
                   {label("date")}
@@ -149,7 +150,7 @@ export default function BookingForm({
                   />
                 </label>
                 <label>
-                  {label(bookingTimeLabel(role))}
+                  {label("time")}
                   <input
                     name={`time${index}`}
                     type="time"
@@ -158,10 +159,11 @@ export default function BookingForm({
                 </label>
 </DateTimeRow>
                 <div className={styles.plannedFields}>
+<div className={styles.timeHeading}>{label(plannedTimeLabel(type, role))}</div>
 <DateTimeRow>
-<label>{label("plannedDate")}<input name={`timelineDate${index}`} type="date" defaultValue={point?.timelineDate ?? point?.date ?? startDate} /></label>
-<label>{label(plannedTimeLabel(type, role))}<input name={`timeline${index}`} type="time" defaultValue={point?.timelineTime?.slice(0, 5) ?? ""} /></label>
-</DateTimeRow><small>{label("plannedTimeHelp")}</small>
+<label>{label("date")}<input name={`timelineDate${index}`} type="date" defaultValue={point?.timelineDate ?? point?.date ?? startDate} /></label>
+<label>{label("time")}<input name={`timeline${index}`} type="time" defaultValue={point?.timelineTime?.slice(0, 5) ?? ""} /></label>
+</DateTimeRow>
                 </div>
                 <label>
                   {label("zone")}
@@ -204,10 +206,11 @@ export default function BookingForm({
                     <input name={`timelineOffset${index}`} pattern="Z|[+-][0-9]{2}:[0-9]{2}" placeholder={point?.timelineUtcOffset ?? ""} />
                   </label>
                 </details>
+                {(!stay || index === 0) && <>
                 <label>
                   {label("place")}
                   <input
-                    name={`place${index}`}
+                    name={`place${stay ? 0 : index}`}
                     required
                     maxLength={200}
                     defaultValue={point?.placeName}
@@ -216,7 +219,7 @@ export default function BookingForm({
                 <label>
                   {label("address")}
                   <input
-                    name={`address${index}`}
+                    name={`address${stay ? 0 : index}`}
                     maxLength={1000}
                     defaultValue={point?.address}
                   />
@@ -224,7 +227,7 @@ export default function BookingForm({
                 <label>
                   {label("mapEmbedLink")}
                   <input
-                    name={`map${index}`}
+                    name={`map${stay ? 0 : index}`}
                     maxLength={16000}
                     defaultValue={point?.mapEmbedUrl ?? ""}
                     onChange={(event) => event.currentTarget.setCustomValidity(
@@ -238,6 +241,7 @@ export default function BookingForm({
                   />
                   <small>{label("mapEmbedHelp")}</small>
                 </label>
+                </>}
               </fieldset>
             );
           })}
