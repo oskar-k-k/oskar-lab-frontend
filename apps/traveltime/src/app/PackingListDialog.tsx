@@ -55,11 +55,11 @@ export default function PackingListDialog({ tripId, canEdit, onClose, navigation
     <div className={styles.shell}>
       <header className={styles.header}>
         <h1 id={`${id}-title`}>{label("packingTitle")}</h1>
-        {canEdit && <button type="button" className={styles.editToggle} aria-pressed={editing} onClick={() => setEditing(!editing)}>{label("editMode")}</button>}
         {value && <span className={styles.total} aria-label={label("packingTotal")}>
           {count(value.people.flatMap(p => p.groups.flatMap(g => g.items)))}
         </span>}
         <button className={styles.back} type="button" autoFocus disabled={state.saving} aria-label={label("packingBack")} title={label("packingBack")} onClick={close}>←</button>
+        {canEdit && <button type="button" className={styles.editToggle} aria-pressed={editing} onClick={() => setEditing(!editing)}>{label("packingEdit")}</button>}
       </header>
       {navigation && <div className={styles.navigation}>{navigation(leave, state.saving)}</div>}
       <div className={styles.content}>

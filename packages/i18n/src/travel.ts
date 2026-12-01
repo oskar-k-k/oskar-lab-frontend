@@ -1,5 +1,6 @@
 import { importEn, importDe } from "./imports";
 export const travelEn = {
+  "travel.packingEdit": "Edit",
   ...importEn,
   "travel.departureTime": "Departure time",
   "travel.arrivalTime": "Arrival time",
@@ -192,6 +193,7 @@ export const travelEn = {
   "travel.dateOnly": "Day only",
 } as const;
 export const travelDe: Record<keyof typeof travelEn, string> = {
+  "travel.packingEdit": "Edit",
   ...importDe,
   "travel.departureTime": "Abflug / Abfahrt um",
   "travel.arrivalTime": "Ankunft um",
