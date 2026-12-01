@@ -23,7 +23,7 @@
 .group { margin-bottom: 18px; border: 1px solid var(--travel-line); border-radius: 16px; background: var(--travel-surface); overflow: hidden; }
 .groupHeader { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid #d8d1c0; }
 .groupHeader h2 { margin: 0; font: 21px Georgia, serif; }
-.groupHeader .counter { margin-left: auto; }
+.groupHeader .counter { margin-left: 0; flex-shrink: 0; }
 .items { list-style: none; margin: 0; padding: 6px 20px; }
 .items li { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid #e1dac9; }
 .items li:last-child { border: 0; }
@@ -72,3 +72,6 @@
 .dialog .editToggle[aria-pressed="true"] { background: var(--travel-focus); color: var(--travel-bg); }
 .dialog .deleteIcon { color: #b3261e; background: transparent; border: 0; padding: 10px; flex-shrink: 0; }
 .deleteIcon svg { display: block; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+
+.groupHeader .deleteIcon { margin-left: auto; }
+.groupHeader h2 { min-width: 0; overflow-wrap: anywhere; }
