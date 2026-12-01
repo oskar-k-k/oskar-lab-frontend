@@ -224,22 +224,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/try-on": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["tryOnStatus"];
-        put?: never;
-        post: operations["tryOn"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/workout/exercises": {
         parameters: {
             query?: never;
@@ -3335,75 +3319,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         code: string;
-                    };
-                };
-            };
-        };
-    };
-    tryOnStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        configured: boolean;
-                        engine?: string;
-                        online: boolean;
-                    };
-                };
-            };
-        };
-    };
-    tryOn: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    category?: string;
-                    /** Format: binary */
-                    garment: Blob;
-                    /** Format: binary */
-                    person: Blob;
-                };
-            };
-        };
-        responses: {
-            /** @description Generated image or compatible worker JSON */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        imageBase64?: string;
-                        imageUrl?: string;
-                    };
-                    "image/png": Blob;
-                };
-            };
-            /** @description Successful response */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
                     };
                 };
             };

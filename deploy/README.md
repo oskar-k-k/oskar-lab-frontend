@@ -24,8 +24,7 @@ off-server builds keep resource usage bounded. Never run global Docker prune or
 Seven independent Next.js processes use one tested workspace image. Shared source
 and TypeScript are included because Core & Design generates source documentation
 at runtime. All build contexts exclude local environment files and credentials.
-ClothLab's GPU inference worker is intentionally not installed on this 4 GB CPU
-server; configure a separate `TRYON_WORKER_URL` when available.
+ClothLab and its inference integration have been retired.
 
 ## GitHub configuration
 

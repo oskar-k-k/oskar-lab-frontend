@@ -37,13 +37,6 @@ const localApps: App[] = [
         description: "A complete chess game with all important rules.",
     },
     {
-        id: -4,
-        path: "cloth-lab",
-        title: "ClothLab",
-        description: "A self-hosted AI fitting room prototype for person and garment images.",
-        thumbnail: "/catalog/virtual-try-on/thumbnail.svg",
-    },
-    {
         id: -5,
         path: "neon-vault",
         title: "Neon Vault",
@@ -65,5 +58,5 @@ async function loadRemoteApps() {
 export default async function Home() {
     const loaded = await loadRemoteApps();
     const visible = [...localApps];
-    return <AppsExplorer localApps={visible} {...loaded} initialRemoteApps={loaded.initialRemoteApps.filter(app => app.path !== "thailand")} />;
+    return <AppsExplorer localApps={visible} {...loaded} initialRemoteApps={loaded.initialRemoteApps.filter(app => !["thailand", "cloth-lab"].includes(app.path))} />;
 }

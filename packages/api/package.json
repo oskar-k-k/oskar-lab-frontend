@@ -5,8 +5,7 @@
   "exports": {
     "./client": "./src/client.ts",
     "./backend": "./src/generated/backend.ts",
-    "./browser": "./src/generated/browser.ts",
-    "./worker": "./src/generated/worker.ts"
+    "./browser": "./src/generated/browser.ts"
   },
   "dependencies": {"openapi-fetch": "^0.17.0"}
 }

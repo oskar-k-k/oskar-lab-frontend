@@ -9,7 +9,7 @@
 3. For worker changes, run `python export_openapi.py` in `ai-worker`, then `npm run api:generate` in `frontend`.
 4. Run `npm run check`. `npm run api:check` fails when generated artifacts differ from the checked-in contracts. `node scripts/generate-api.mjs --sync --check` also compares with a fresh backend export. Commit contracts and generated types together with their source changes.
 
-`openapi/backend.json` and `openapi/worker.json` are snapshots of the respective servers. `openapi/browser-base.json` describes the Next.js-owned session, registration and try-on proxy endpoints. `openapi/browser.json` additionally derives Workout operations from the backend contract, removes trusted identity headers, and describes browser cookie authentication. Browser paths are relative to the owning app's base URL, not a combined deployment server. Do not hand-edit `src/generated`.
+`openapi/backend.json` are snapshots of the respective servers. `openapi/browser-base.json` describes the Next.js-owned session, registration endpoints. `openapi/browser.json` additionally derives Workout operations from the backend contract, removes trusted identity headers, and describes browser cookie authentication. Browser paths are relative to the owning app's base URL, not a combined deployment server. Do not hand-edit `src/generated`.
 
 ## Travel backend contract
 

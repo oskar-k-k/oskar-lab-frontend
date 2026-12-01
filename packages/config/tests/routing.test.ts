@@ -12,15 +12,15 @@ describe("independent app routing", () => {
     it("isolates app pages and assets under their own base path", () => {
         vi.stubEnv("APP_STANDALONE", "false");
         expect(createAppConfig("chess").basePath).toBe("/apps/chess");
-        vi.stubEnv("NEXT_PUBLIC_APP_BASE_PATH", "/apps/cloth-lab");
-        expect(appPath("/api/try-on")).toBe("/apps/cloth-lab/api/try-on");
+        vi.stubEnv("NEXT_PUBLIC_APP_BASE_PATH", "/apps/traveltime");
+        expect(appPath("/api/travel")).toBe("/apps/traveltime/api/travel");
     });
 
     it("serves the same app at the origin root in standalone mode", () => {
         vi.stubEnv("APP_STANDALONE", "true");
         vi.stubEnv("NEXT_PUBLIC_APP_BASE_PATH", "");
-        expect(createAppConfig("cloth-lab").basePath).toBe("");
-        expect(appPath("/api/try-on")).toBe("/api/try-on");
+        expect(createAppConfig("traveltime").basePath).toBe("");
+        expect(appPath("/api/travel")).toBe("/api/travel");
     });
 
     it.each(["false", "true"])("routes each product to its own configurable server with Orbit assets %s", async enabled => {
@@ -37,7 +37,7 @@ describe("independent app routing", () => {
         expect(routes).toContainEqual({source:"/apps/2d-lab/:path*", destination:"http://127.0.0.1:10038/apps/2d-lab/:path*"});
         expect(routes).toContainEqual({source:"/apps/inside-llm/:path*", destination:"http://127.0.0.1:10039/apps/inside-llm/:path*"});
         expect(routes).toContainEqual({source:"/apps/tierlist-matcher/:path*", destination:"http://127.0.0.1:10040/apps/tierlist-matcher/:path*"});
-        expect(routes).toHaveLength(11);
+        expect(routes).toHaveLength(10);
     });
 
     it("preserves the old developer-reference URL", async () => {

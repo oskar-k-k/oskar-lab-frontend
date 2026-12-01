@@ -1,5 +1,5 @@
 import {afterEach, expect, it, vi} from "vitest";
-import {createBackendClient, createBrowserClient, multipartBody} from "../src/client";
+import {createBackendClient, createBrowserClient} from "../src/client";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -36,20 +36,6 @@ it("keeps browser requests base-path aware and free of server credentials", asyn
     expect(request.url).toBe("https://lab.invalid/apps/workout/api/workout/templates");
     expect(request.headers.has("X-Auth-Bridge")).toBe(false);
     expect(request.headers.has("X-User-Id")).toBe(false);
-});
-
-it("sends multipart images with a generated boundary and preserves the binary response", async () => {
-    const fetcher = vi.fn().mockResolvedValue(new Response(new Uint8Array([1, 2, 3]), {headers: {"content-type": "image/png"}}));
-    vi.stubGlobal("fetch", fetcher);
-    const photo = new Blob(["image"], {type: "image/png"});
-    const result = await createBrowserClient("https://lab.invalid/apps/cloth-lab").POST("/api/try-on", {
-        body: {person: photo, garment: photo}, bodySerializer: multipartBody, parseAs: "blob",
-    });
-    const request = fetcher.mock.calls[0][0] as Request;
-    expect(request.headers.get("content-type")).toContain("multipart/form-data; boundary=");
-    const body = await request.formData();
-    expect(await (body.get("person") as File).text()).toBe("image");
-    expect(await result.data?.arrayBuffer()).toEqual(new Uint8Array([1, 2, 3]).buffer);
 });
 
 it("retains structured errors and does not retry a rejected registration", async () => {

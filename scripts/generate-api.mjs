@@ -21,7 +21,6 @@ let backend = await read(sync ? new URL("../../backend/build/openapi/backend.jso
 // Random test-server ports are not part of the versioned contract.
 backend = {...backend, servers: [{url: "/"}]};
 await output("openapi/backend.json", JSON.stringify(stable(backend), null, 2) + "\n");
-const worker = await read(new URL("openapi/worker.json", root));
 const browser = await read(new URL("openapi/browser-base.json", root));
 browser.components.schemas = {...backend.components.schemas, ...browser.components.schemas};
 for (const [path, item] of Object.entries(backend.paths)) {
@@ -34,7 +33,7 @@ for (const [path, item] of Object.entries(backend.paths)) {
     }
     browser.paths[travel ? path.replace("/internal/travel/trips", "/api/travel") : path.replace("/internal/workout/", "/api/workout/")] = copy;
 }
-for (const [name, schema] of Object.entries({backend, browser, worker})) {
+for (const [name, schema] of Object.entries({backend, browser})) {
     if (name === "browser") await output(`openapi/${name}.json`, JSON.stringify(stable(schema), null, 2) + "\n");
     await output(`src/generated/${name}.ts`, astToString(await openapiTS(stable(schema), {
         transform(node) {

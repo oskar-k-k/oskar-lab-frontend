@@ -8,8 +8,7 @@ This npm workspace contains independent Next.js applications. There are no impor
 apps/
   oskar-lab/       Platform catalog and central authentication
   chess/          Chess UI and domain model
-  cloth-lab/      Try-on UI and worker proxy
-  neon-vault/     Casino demo
+    neon-vault/     Casino demo
   portfolio/     Personal portfolio
   core-design/   Live package documentation and previews
   traveltime/    Private booked-trip timelines
@@ -40,7 +39,6 @@ Open http://localhost:10030 (or http://127.0.0.1:10030). The platform proxies ea
 | --- | --- | --- |
 | Oskar Lab | 10030 | / |
 | Chess | 10031 | /apps/chess |
-| ClothLab | 10032 | /apps/cloth-lab |
 | Neon Vault | 10033 | /apps/neon-vault |
 | Portfolio | 10034 | /apps/portfolio |
 | Core & Design | 10035 | /apps/core-design |
@@ -48,7 +46,6 @@ Open http://localhost:10030 (or http://127.0.0.1:10030). The platform proxies ea
 | TravelTime | 10042 | /apps/traveltime |
 | Spring Boot | 10081 | API /apps |
 | PostgreSQL | 10054 | Container port 5432 |
-| Try-on worker | 10078 | /health, /try-on |
 
 Port 10080 is avoided because Fetch blocks it. Start PostgreSQL and the backend using `../backend/README.md`, and the worker using `../ai-worker/README.md`.
 
@@ -67,7 +64,7 @@ The default app build is mounted under `/apps/chess`, including its assets. Its 
 For a product at its own origin root, without platform navigation or account requests:
 
 ```powershell
-npm.cmd run dev:app -- cloth-lab --standalone
+npm.cmd run dev:app -- traveltime --standalone
 ```
 
 Open http://localhost:10032. Stop its integrated development instance first because both modes use the same port. Standalone mode uses a separate `.next-standalone` output directory.

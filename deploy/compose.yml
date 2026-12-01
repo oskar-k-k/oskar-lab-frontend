@@ -98,9 +98,6 @@ services:
   chess:
     <<: *web
     environment: {<<: *web-env, APP_NAME: chess}
-  cloth-lab:
-    <<: *web
-    environment: {<<: *web-env, APP_NAME: cloth-lab}
   neon-vault:
     <<: *web
     environment: {<<: *web-env, APP_NAME: neon-vault}
