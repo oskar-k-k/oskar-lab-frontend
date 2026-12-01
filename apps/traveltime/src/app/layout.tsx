@@ -7,5 +7,5 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <AppDocument>{children}</AppDocument>;
+  return <AppDocument showLegalFooter={false}>{children}</AppDocument>;
 }

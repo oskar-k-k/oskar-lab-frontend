@@ -18,10 +18,11 @@ const geistMono = Geist_Mono({
 });
 
 /** Provides shared document defaults; apps own their metadata and page layouts. */
-export default async function AppDocument({children, enableQueries = false}: Readonly<{
+export default async function AppDocument({children, enableQueries = false, showLegalFooter = true}: Readonly<{
   children: React.ReactNode;
   /** Enables account-isolated server-state caching for apps with HTTP interactions. */
   enableQueries?: boolean;
+  showLegalFooter?: boolean;
 }>) {
   const locale = parseLocale((await cookies()).get("oskar-lab-locale")?.value);
   return (
@@ -31,7 +32,7 @@ export default async function AppDocument({children, enableQueries = false}: Rea
           className={`${geistSans.variable} ${geistMono.variable}`}
       >
       <body>
-      <AuthProvider><I18nProvider initialLocale={locale}>{enableQueries ? <AccountQueries>{children}</AccountQueries> : children}<LegalLinks /></I18nProvider></AuthProvider>
+      <AuthProvider><I18nProvider initialLocale={locale}>{enableQueries ? <AccountQueries>{children}</AccountQueries> : children}{showLegalFooter && <LegalLinks />}</I18nProvider></AuthProvider>
       </body>
       </html>
   );
