@@ -67,7 +67,7 @@ export default function TravelTimeline({
         items={rows.map((row) => {
           const point = row.points[0];
           const stay = row.entry.type === "HOTEL" || row.entry.type === "APARTMENT";
-          const visualStyle: "illustration" | "circle" =
+          const isEnd = ["CHECK_OUT", "ARRIVAL", "END"].includes(point.role); const visualStyle: "illustration" | "circle" | "marker" = isEnd ? "marker" :
             ["FLIGHT", "BOAT", "HOTEL", "APARTMENT"].includes(row.entry.type)
               ? "illustration" : "circle";
           const paired =
@@ -101,7 +101,7 @@ export default function TravelTimeline({
                 )}
               </>
             ),
-            visual: <BookingVisual type={row.entry.type} role={point.role} />,
+            visual: isEnd ? null : <BookingVisual type={row.entry.type} role={point.role} />,
             visualStyle,
             side: (stay ? "left" : stays.some(s => s.points[0].date <= point.date && s.points.at(-1)!.date >= point.date) ? "right" : undefined) as "left" | "right" | undefined,
             label:
@@ -142,8 +142,8 @@ export default function TravelTimeline({
               onLabelActivate: editing && editable && onEditTime ? () => onEditTime(row.entry, arrival) : undefined,
               labelActionName: label("editDateTime") + " · " + arrival.placeName + " · " + label(arrival.role),
               labelActionDisabled: disabled,
-              visual: <BookingVisual type={row.entry.type} role={arrival.role} />,
-              visualStyle,
+              visual: null,
+              visualStyle: "marker" as const,
               content: (
                 <BookingDetails
                   entry={row.entry}

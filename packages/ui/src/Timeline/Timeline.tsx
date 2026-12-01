@@ -14,7 +14,7 @@ export type TimelineStation = Readonly<{
   /** Decorative image or illustration; callers own its media source and access policy. */
   visual?: ReactNode;
   /** Circle crops photos; illustration keeps freestanding artwork transparent and uncropped. */
-  visualStyle?: "circle" | "illustration";
+  visualStyle?: "circle" | "illustration" | "marker";
   /** Optional explicit side in bubble view, for relationships across intervening items. */
   side?: "left" | "right";
   /** Optional inline label action; does not toggle the station's detail disclosure. */
@@ -55,7 +55,7 @@ function BubbleStation({
   return (
     <details id={anchor} className={styles.disclosure} name={group}>
       <summary className={styles.summary}>
-        <span className={`${styles.bubble} ${station.visualStyle === "illustration" ? styles.illustration : ""}`} aria-hidden="true">
+        <span className={`${styles.bubble} ${station.visualStyle === "illustration" ? styles.illustration : station.visualStyle === "marker" ? styles.marker : ""}`} aria-hidden="true">
           {station.visual ?? <span className={styles.fallback} />}
         </span>
         {station.label != null && (

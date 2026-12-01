@@ -384,3 +384,6 @@
 @media (max-width: 360px) {
   .range .connection { top: 8rem; }
 }
+
+.bubble.marker { width: 16px; height: 16px; min-width: 16px; min-height: 16px; margin: 20px auto; border: 2px solid currentColor; border-radius: 50%; background: var(--timeline-bubble, var(--color-surface)); box-shadow: none; transform: none; }
+.bubble.marker > * { display: none; }
