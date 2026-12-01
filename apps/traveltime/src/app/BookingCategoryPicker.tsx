@@ -18,7 +18,7 @@ export default function BookingCategoryPicker({ disabled, onChoose, onBack }: { 
     </header>
     <div className={styles.grid}>{options.map(option => <button key={option.id} type="button" disabled={disabled} onClick={() => onChoose(option.id)} className={styles.choice}>
       <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">{option.icon}</svg>
-      <span><strong>{option.title}</strong><small>{option.detail}</small></span><span aria-hidden="true">↗</span>
+      <span><strong>{option.title}</strong><small>{option.detail}</small></span>
     </button>)}</div>
   </section>;
 }
