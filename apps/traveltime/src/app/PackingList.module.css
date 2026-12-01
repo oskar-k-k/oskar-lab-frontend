@@ -84,3 +84,9 @@
 .toolbar { min-height: 0; height: 16px; margin-bottom: 0; }
 .dialog .header .editToggle { margin-left: auto; }
 
+
+.shell[data-editing="false"] [data-edit-control="true"] { visibility: hidden; pointer-events: none; }
+.dialog .rename:disabled { opacity: 1; cursor: default; }
+.dialog .rename { min-height: 0; line-height: inherit; border-radius: 0; }
+.groupHeader { min-height: 76px; }
+.items li { min-height: 64px; }

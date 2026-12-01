@@ -54,7 +54,7 @@ export default function PackingListDialog({ tripId, canEdit, onClose, navigation
   return <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-title`}
     onCancel={event => { event.preventDefault(); close(); }}>
     {confirmation}
-    <div className={styles.shell}>
+    <div className={styles.shell} data-editing={editing}>
       <header className={styles.header}>
         <h1 id={`${id}-title`}>{label("packingTitle")}</h1>
         {value && <span className={styles.total} aria-label={label("packingTotal")}>
@@ -82,7 +82,7 @@ export default function PackingListDialog({ tripId, canEdit, onClose, navigation
                 const next = value.people[event.key === "Home" ? 0 : event.key === "End" ? value.people.length - 1 : (index + offset + value.people.length) % value.people.length];
                 setSelected(next.id); document.getElementById(`${id}-tab-${next.id}`)?.focus();
               }}>{p.name || label("packingPerson")}<span>{count(p.groups.flatMap(g => g.items))}</span></button>)}
-            {canEdit && editing && <button aria-label={label("packingAddPerson")} disabled={disabled || value.people.length >= 12} onClick={() => {
+            {canEdit && <button data-edit-control="true" aria-label={label("packingAddPerson")} disabled={disabled || value.people.length >= 12} onClick={() => {
               const title = name("packingPerson"); if (!title || title.length > 80) return;
               const personId = crypto.randomUUID(); void state.save({ ...value, people: [...value.people, { id: personId, name: title, groups: [] }] }); setSelected(personId);
             }}>＋</button>}
@@ -92,22 +92,22 @@ export default function PackingListDialog({ tripId, canEdit, onClose, navigation
             {!person.groups.length && <p className={styles.empty}>{label("packingNoGroups")}</p>}
             {person.groups.map(group => <section key={group.id} className={styles.group} aria-labelledby={`${id}-group-${group.id}`}>
               <header className={styles.groupHeader}>
-                <h2 id={`${id}-group-${group.id}`}>{canEdit && editing ? <button className={styles.rename} disabled={disabled} onClick={() => { const title = name("packingGroup", group.name); if (title && title.length <= 100) changePerson(p => ({...p, groups:p.groups.map(g => g.id === group.id ? {...g,name:title} : g)})); }}>{group.name}</button> : group.name}</h2>
+                <h2 id={`${id}-group-${group.id}`}>{canEdit ? <button className={styles.rename} disabled={disabled || !editing} onClick={() => { const title = name("packingGroup", group.name); if (title && title.length <= 100) changePerson(p => ({...p, groups:p.groups.map(g => g.id === group.id ? {...g,name:title} : g)})); }}>{group.name}</button> : group.name}</h2>
                 <span className={styles.counter}>{count(group.items)}</span>
-                {canEdit && editing && <button className={styles.deleteIcon} disabled={disabled} aria-label={`${label("packingDeleteGroup")} · ${group.name}`} onClick={async () => { if (await confirmDelete()) changePerson(p => ({ ...p, groups: p.groups.filter(g => g.id !== group.id) })); }}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>}
+                {canEdit && <button data-edit-control="true" className={styles.deleteIcon} disabled={disabled} aria-label={`${label("packingDeleteGroup")} · ${group.name}`} onClick={async () => { if (await confirmDelete()) changePerson(p => ({ ...p, groups: p.groups.filter(g => g.id !== group.id) })); }}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>}
               </header>
               <ul className={styles.items}>{group.items.map(item => <li key={item.id}>
                 <label className={item.checked ? styles.checked : undefined}><input type="checkbox" checked={item.checked} disabled={!canEdit || state.loading || state.offline || state.blocked}
                   onChange={event => { void state.save(checkPackingItem(value, person.id, group.id, item.id, event.currentTarget.checked)); }}/><span>{item.name}</span></label>
-                {canEdit && editing && <button className={styles.deleteIcon} disabled={disabled} aria-label={`${label("packingDeleteItem")} · ${item.name}`} onClick={async () => { if (await confirmDelete()) changePerson(p => ({...p,groups:p.groups.map(g => g.id === group.id ? {...g,items:g.items.filter(i => i.id !== item.id)} : g)})); }}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>}
+                {canEdit && <button data-edit-control="true" className={styles.deleteIcon} disabled={disabled} aria-label={`${label("packingDeleteItem")} · ${item.name}`} onClick={async () => { if (await confirmDelete()) changePerson(p => ({...p,groups:p.groups.map(g => g.id === group.id ? {...g,items:g.items.filter(i => i.id !== item.id)} : g)})); }}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>}
               </li>)}</ul>
               {!group.items.length && <p className={styles.empty}>{label("packingNoItems")}</p>}
-              {canEdit && editing && <button className={styles.add} disabled={disabled || group.items.length >= 100 || value.people.flatMap(p => p.groups.flatMap(g => g.items)).length >= 500}
+              {canEdit && <button data-edit-control="true" className={styles.add} disabled={disabled || group.items.length >= 100 || value.people.flatMap(p => p.groups.flatMap(g => g.items)).length >= 500}
                 onClick={() => { const title = name("packingItem"); if (title && title.length <= 200) changePerson(p => ({ ...p, groups: p.groups.map(g => g.id === group.id ? { ...g, items: [...g.items, { id: crypto.randomUUID(), name: title, checked: false }] } : g) })); }}>＋ {label("packingAddItem")}</button>}
             </section>)}
-            {canEdit && editing && <button className={styles.add} disabled={disabled || person.groups.length >= 40 || value.people.flatMap(p => p.groups).length >= 100}
+            {canEdit && <button data-edit-control="true" className={styles.add} disabled={disabled || person.groups.length >= 40 || value.people.flatMap(p => p.groups).length >= 100}
               onClick={() => { const title = name("packingGroup"); if (title && title.length <= 100) changePerson(p => ({ ...p, groups: [...p.groups, { id: crypto.randomUUID(), name: title, items: [] }] })); }}>＋ {label("packingAddGroup")}</button>}
-            {canEdit && editing && <button className={styles.deleteTab} disabled={disabled} onClick={async () => { if (await confirmDelete()) void state.save({...value,people:value.people.filter(p => p.id !== person.id)}); }}>{label("packingDeletePerson")}</button>}
+            {canEdit && <button data-edit-control="true" className={styles.deleteTab} disabled={disabled} onClick={async () => { if (await confirmDelete()) void state.save({...value,people:value.people.filter(p => p.id !== person.id)}); }}>{label("packingDeletePerson")}</button>}
           </section>}
           {!canEdit && <p className={styles.readOnly}>{label("packingReadOnly")}</p>}
         </>}
