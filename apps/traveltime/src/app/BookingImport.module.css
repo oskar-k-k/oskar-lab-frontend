@@ -1,8 +1,11 @@
-.picker { width: min(100%, 780px); margin: 48px auto; }
+.picker { width: min(100%, 780px); margin: 16px auto; }
+.categoryHeader { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--travel-line); padding-bottom: 12px; }
+.picker .categoryHeader h1 { font-size: 1.1rem; line-height: 1.4; margin: 0; }
+.picker .categoryHeader button { border: 0; background: transparent; padding: 0; width: 44px; height: 44px; font-size: 2rem; line-height: 1; }
 .picker h1, .importPanel h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.15; margin: 10px 0 16px; }
 .eyebrow { color: var(--travel-focus); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase; }
 .muted { color: var(--travel-muted); line-height: 1.65; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 32px; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
 .picker .choice { display: flex; align-items: center; gap: 18px; min-height: 140px; padding: 24px; text-align: left; border: 1px solid var(--travel-line); border-radius: 5px 8px 4px 7px; background: var(--travel-surface); color: var(--travel-ink); cursor: pointer; }
 .picker .choice:hover:not(:disabled) { border-color: var(--travel-focus); background: #e9e5d6; }
 .choice:focus-visible, .file:focus-within { outline: 2px solid var(--travel-focus); outline-offset: 4px; }

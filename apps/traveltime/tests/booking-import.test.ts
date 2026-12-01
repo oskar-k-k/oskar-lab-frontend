@@ -32,7 +32,7 @@ describe("import to travel draft", () => {
   });
   it("offers four categories and starts hotel/event forms with the matching type", () => {
     const picker = renderToStaticMarkup(createElement(BookingCategoryPicker, { disabled: false, onChoose: vi.fn() }));
-    expect(picker.match(/<button/g)).toHaveLength(4);
+    expect(picker.match(/<button/g)).toHaveLength(5);
     for (const category of ["hotel", "transport", "event"] as const) {
       const form = renderToStaticMarkup(createElement(BookingForm, { category, entry: null, startDate: "2026-01-01", busy: false, onSave: vi.fn(), onCancel: vi.fn() }));
       expect(form).toContain(`value="${categoryTypes[category][0]}" selected=""`);

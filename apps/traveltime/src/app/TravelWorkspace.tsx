@@ -503,7 +503,7 @@ function TravelWorkspaceContent() {
                 ))}
               </section>
             )}
-            {trip && section === "add" && trip.canEdit && !addCategory && <BookingCategoryPicker disabled={writeDisabled} onChoose={category => {
+            {trip && section === "add" && trip.canEdit && !addCategory && <BookingCategoryPicker disabled={writeDisabled} onBack={() => navigate("timeline")} onChoose={category => {
               setAddCategory(category); setImportDraft(undefined); setEdit(category === "import" ? undefined : null);
             }} />}
             {trip && section === "add" && trip.canEdit && addCategory === "import" && <BookingImport
