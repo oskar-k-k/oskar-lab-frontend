@@ -19,7 +19,7 @@ export default function StationCaption({ type, point }: {
     {point.time.slice(0, 5)}{stay ? label("clockSuffix") : ""}
   </>;
   return <>
-    <small className={styles.stationRole}>{label(plan ? plannedTimeLabel(type, point.role) : point.role)}{!plan && stay && point.time && <> {bookedTime}</>}</small>
+    {!(plan && stay) && <small className={styles.stationRole}>{label(plan ? plannedTimeLabel(type, point.role) : point.role)}{!plan && stay && point.time && <> {bookedTime}</>}</small>}
     {plan && point.time && <small className={styles.stationBookedTime}>{label(point.role)} · {bookedTime}</small>}
   </>;
 }
