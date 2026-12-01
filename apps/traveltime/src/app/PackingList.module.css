@@ -59,3 +59,7 @@
 .groupHeader { background: #e9ecdf; }
 .tabs button { border-radius: 8px 8px 0 0; background: #e9e4d3; }
 .tabs button[aria-selected="true"] { background: #fffdf6; }
+.dialog .rename { border: 0; background: transparent; padding: 0; font: inherit; text-align: left; }
+.panel > .add { display: block; width: 100%; min-height: 100px; font-size: 24px; margin: 20px 0; }
+.dialog .deleteTab { display: block; margin: 36px auto 0; color: #84372a; background: transparent; }
+.toolbar { min-height: 20px; margin-bottom: 12px; }

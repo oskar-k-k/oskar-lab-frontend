@@ -45,15 +45,29 @@ export function usePackingList(tripId: string) {
       window.removeEventListener("online", update); window.removeEventListener("offline", update);
     };
   }, [reload]);
+  const confirmed = useRef<PackingList | null>(null);
+  const pending = useRef<PackingList | null>(null);
   const save = async (value: PackingList): Promise<boolean> => {
-    if (writing.current || loading || offline || blocked) return false;
-    writing.current = true; setSaving(true); setSaved(false); setError(null);
+    if (loading || offline || blocked) return false;
+    if (!writing.current) confirmed.current = list;
+    pending.current = value;
+    setList(value); setSaved(false); setError(null);
+    if (writing.current) return true;
+    writing.current = true; setSaving(true);
     try {
-      const result = await travelRequest<PackingList>(`/${tripId}/packing`, "PUT", value);
-      if (!active.current) return false;
-      setList(result); setSaved(true); return true;
+      while (pending.current) {
+        const next: PackingList = pending.current;
+        pending.current = null;
+        const result = await travelRequest<PackingList>(`/${tripId}/packing`, "PUT", { ...next, version: confirmed.current?.version ?? next.version });
+        confirmed.current = result;
+        if (!active.current) { pending.current = null; return false; }
+        if (!pending.current) setList(result);
+      }
+      if (active.current) setSaved(true);
+      return true;
     } catch (reason) {
-      if (active.current) report(reason);
+      pending.current = null;
+      if (active.current) { setList(confirmed.current); report(reason); }
       return false;
     } finally {
       writing.current = false;
