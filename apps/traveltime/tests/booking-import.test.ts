@@ -49,3 +49,8 @@ it("opens an imported hotel in the normal form without inventing missing years",
  expect(html).toContain('name="title" value="Example hotel"');
  expect(html).toContain('type="date" name="date0" value=""');
 });
+it("fills imported date inputs from the selected trip year and handles New Year", () => {
+ const draft = bookingToFormDraft(dto, "2026-12-01");
+ expect(draft.points.map(point => point.date)).toEqual(["2026-12-31", "2027-01-01"]);
+ expect(draft.points[0].timeZone).toBe("");
+});

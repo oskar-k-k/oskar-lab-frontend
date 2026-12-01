@@ -1,4 +1,5 @@
 "use client";
+import useDeleteConfirmation from "@oskar-lab/ui/Dialogs/useDeleteConfirmation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@oskar-lab/i18n/I18nProvider";
 import type { TranslationKey } from "@oskar-lab/i18n/messages";
@@ -12,6 +13,7 @@ export default function SavedPlaces({ tripId, canEdit, onDirtyChange, onBusyChan
 }) {
   const { t } = useI18n();
   const label = (key: string) => t(("travel." + key) as TranslationKey);
+  const { confirmDelete, confirmation } = useDeleteConfirmation({title: label("delete"), message: label("confirmDelete"), confirm: label("delete"), cancel: label("cancel")});
   const [places, setPlaces] = useState<SavedPlace[]>([]);
   const [editing, setEditing] = useState<SavedPlace | null | undefined>(undefined);
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false), [offline, setOffline] = useState(false);
@@ -51,7 +53,7 @@ export default function SavedPlaces({ tripId, canEdit, onDirtyChange, onBusyChan
     catch (reason) { if (active.current) report(reason); }
     finally { pending.current = false; if (active.current) { setBusy(false); onBusyChange(false); } }
   };
-  return <section className={styles.library} aria-labelledby="saved-places-title">
+  return <section className={styles.library} aria-labelledby="saved-places-title">{confirmation}
     <header className={styles.heading}><div><p>{label("savedEyebrow")}</p><h1 id="saved-places-title">{label("navSaved")}</h1></div>
       {canEdit && editing === undefined && <button disabled={disabled} onClick={() => setEditing(null)}>＋ {label("savedAdd")}</button>}
     </header>
@@ -87,7 +89,7 @@ export default function SavedPlaces({ tripId, canEdit, onDirtyChange, onBusyChan
       <h2>{place.title}</h2>{place.notes && <p>{place.notes}</p>}
       {place.url && <a href={place.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{new URL(place.url).hostname} ↗<span className={styles.srOnly}> · {label("savedOpen")}</span></a>}
       {canEdit && <div className={styles.actions}><button disabled={disabled || editing !== undefined} onClick={() => setEditing(place)}>{label("edit")}</button>
-        <button disabled={disabled || editing !== undefined} onClick={() => { if (window.confirm(label("savedDelete"))) void write(async () => {
+        <button disabled={disabled || editing !== undefined} onClick={async () => { if (await confirmDelete()) void write(async () => {
           await travelRequest(`/${tripId}/saved/${place.id}?version=${place.version}`, "DELETE"); await load();
         }); }}>{label("delete")}</button></div>}
     </article>)}</div>

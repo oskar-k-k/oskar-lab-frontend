@@ -1,4 +1,5 @@
 "use client";
+import useDeleteConfirmation from "@oskar-lab/ui/Dialogs/useDeleteConfirmation";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@oskar-lab/i18n/I18nProvider";
@@ -37,6 +38,7 @@ export default function TravelWorkspace() {
 function TravelWorkspaceContent() {
   const { t, locale } = useI18n();
   const label = (key: string) => t(("travel." + key) as TranslationKey);
+  const { confirmDelete, confirmation } = useDeleteConfirmation({title: label("delete"), message: label("confirmDelete"), confirm: label("delete"), cancel: label("cancel")});
   const [trips, setTrips] = useState<Trip[]>([]),
     [trip, setTrip] = useState<Trip | null>(null),
     [entries, setEntries] = useState<Entry[]>([]);
@@ -223,6 +225,7 @@ function TravelWorkspaceContent() {
   }
   return (
     <div className={`${styles.page} ${trip && ambientMotion ? styles.ambientMotion : ""}`}>
+      {confirmation}
       <header className={styles.header}>
         <a className={styles.platformLink} href={appPath("/")} onClick={event => { event.preventDefault(); navigate("trips"); }}>TravelTime</a>
         {!auth && <TravelNavigation active={packingOpen ? "packing" : section} hasTrip={Boolean(trip)} canEdit={Boolean(trip?.canEdit)} disabled={busy} onNavigate={navigate} />}
@@ -304,8 +307,8 @@ function TravelWorkspaceContent() {
                 </button>
                 <button
                   disabled={writeDisabled}
-                  onClick={() => {
-                    if (window.confirm(label("confirmDelete")))
+                  onClick={async () => {
+                    if (await confirmDelete())
                       void mutate(async () => {
                         await travelRequest(
                           `/${trip.id}?version=${trip.version}`,
@@ -507,7 +510,7 @@ function TravelWorkspaceContent() {
               setAddCategory(category); setImportDraft(undefined); setEdit(category === "import" ? undefined : null);
             }} />}
             {trip && section === "add" && trip.canEdit && addCategory === "import" && <BookingImport
-              disabled={writeDisabled} entries={entries} onDirtyChange={() => setDraftDirty(true)}
+              disabled={writeDisabled} entries={entries} startDate={trip.startDate} onDirtyChange={() => setDraftDirty(true)}
               onBack={() => { if (!draftDirty || window.confirm(label("discardChanges"))) { setAddCategory(null); setDraftDirty(false); } }}
               onContinue={draft => { setImportDraft(draft); setAddCategory("hotel"); setEdit(null); setDraftDirty(true); }} />}
             {trip && trip.canEdit && section !== "saved" && edit !== undefined && (
@@ -601,8 +604,8 @@ function TravelWorkspaceContent() {
                     {trip.canEdit && (
                       <button
                         disabled={writeDisabled}
-                        onClick={() => {
-                          if (window.confirm(label("confirmDelete")))
+                        onClick={async () => {
+                          if (await confirmDelete())
                             void mutate(async () => {
                               await travelRequest(
                                 `/${trip.id}/entries/${selected.id}/attachments/${document.id}`,
@@ -632,8 +635,8 @@ function TravelWorkspaceContent() {
                 onEditTime={(entry, point) => setTimeEdit({entry, point})}
                 onDocuments={(entry) => void showDocuments(entry)}
                 onEdit={entry => { setEdit(entry); setDraftDirty(false); }}
-                onDelete={(entry) => {
-                  if (window.confirm(label("confirmDelete")))
+                onDelete={async (entry) => {
+                  if (await confirmDelete())
                     void mutate(async () => {
                       await travelRequest(
                         `/${trip.id}/entries/${entry.id}?version=${entry.version}`,

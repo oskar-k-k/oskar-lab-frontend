@@ -176,7 +176,6 @@ export default function BookingForm({
             return (
               <fieldset className={styles.point} key={role}>
                 <legend>{label(role)}</legend>
-{initial?.importedDates?.[role] && !point?.date && <p>{label("date")}: {initial.importedDates[role]}</p>}
 <div className={styles.timeHeading}>{label(bookingTimeLabel(role))}</div>
 <DateTimeRow>
                 <label>

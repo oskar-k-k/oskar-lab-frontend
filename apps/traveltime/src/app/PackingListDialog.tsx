@@ -1,4 +1,5 @@
 "use client";
+import useDeleteConfirmation from "@oskar-lab/ui/Dialogs/useDeleteConfirmation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "@oskar-lab/i18n/I18nProvider";
 import type { TranslationKey } from "@oskar-lab/i18n/messages";
@@ -10,6 +11,7 @@ import styles from "./PackingList.module.css";
 export default function PackingListDialog({ tripId, canEdit, onClose, navigation }: { tripId: string; canEdit: boolean; onClose: () => void; navigation?: (leave: (action: () => void) => void, saving: boolean) => ReactNode }) {
   const { t, locale } = useI18n();
   const label = (key: string) => t(("travel." + key) as TranslationKey);
+  const { confirmDelete, confirmation } = useDeleteConfirmation({title: label("delete"), message: label("confirmDelete"), confirm: label("delete"), cancel: label("cancel")});
   const state = usePackingList(tripId);
 
   const [editing, setEditing] = useState(false);
@@ -45,13 +47,13 @@ export default function PackingListDialog({ tripId, canEdit, onClose, navigation
     if (validPackingList(next)) void state.save(next);
   };
   const name = (key: string, initial = "") => window.prompt(label(key), initial)?.trim();
-  const confirmDelete = () => window.confirm(label("confirmDelete"));
   const reload = () => {
 
     setInvalid(false); void state.reload();
   };
   return <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-title`}
     onCancel={event => { event.preventDefault(); close(); }}>
+    {confirmation}
     <div className={styles.shell}>
       <header className={styles.header}>
         <h1 id={`${id}-title`}>{label("packingTitle")}</h1>
@@ -92,12 +94,12 @@ export default function PackingListDialog({ tripId, canEdit, onClose, navigation
               <header className={styles.groupHeader}>
                 <h2 id={`${id}-group-${group.id}`}>{canEdit && editing ? <button className={styles.rename} disabled={disabled} onClick={() => { const title = name("packingGroup", group.name); if (title && title.length <= 100) changePerson(p => ({...p, groups:p.groups.map(g => g.id === group.id ? {...g,name:title} : g)})); }}>{group.name}</button> : group.name}</h2>
                 <span className={styles.counter}>{count(group.items)}</span>
-                {canEdit && editing && <button className={styles.deleteIcon} disabled={disabled} aria-label={`${label("packingDeleteGroup")} · ${group.name}`} onClick={() => { if (confirmDelete()) changePerson(p => ({ ...p, groups: p.groups.filter(g => g.id !== group.id) })); }}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>}
+                {canEdit && editing && <button className={styles.deleteIcon} disabled={disabled} aria-label={`${label("packingDeleteGroup")} · ${group.name}`} onClick={async () => { if (await confirmDelete()) changePerson(p => ({ ...p, groups: p.groups.filter(g => g.id !== group.id) })); }}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>}
               </header>
               <ul className={styles.items}>{group.items.map(item => <li key={item.id}>
                 <label className={item.checked ? styles.checked : undefined}><input type="checkbox" checked={item.checked} disabled={!canEdit || state.loading || state.offline || state.blocked}
                   onChange={event => { void state.save(checkPackingItem(value, person.id, group.id, item.id, event.currentTarget.checked)); }}/><span>{item.name}</span></label>
-                {canEdit && editing && <button className={styles.deleteIcon} disabled={disabled} aria-label={`${label("packingDeleteItem")} · ${item.name}`} onClick={() => { if (confirmDelete()) changePerson(p => ({...p,groups:p.groups.map(g => g.id === group.id ? {...g,items:g.items.filter(i => i.id !== item.id)} : g)})); }}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>}
+                {canEdit && editing && <button className={styles.deleteIcon} disabled={disabled} aria-label={`${label("packingDeleteItem")} · ${item.name}`} onClick={async () => { if (await confirmDelete()) changePerson(p => ({...p,groups:p.groups.map(g => g.id === group.id ? {...g,items:g.items.filter(i => i.id !== item.id)} : g)})); }}><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>}
               </li>)}</ul>
               {!group.items.length && <p className={styles.empty}>{label("packingNoItems")}</p>}
               {canEdit && editing && <button className={styles.add} disabled={disabled || group.items.length >= 100 || value.people.flatMap(p => p.groups.flatMap(g => g.items)).length >= 500}
@@ -105,7 +107,7 @@ export default function PackingListDialog({ tripId, canEdit, onClose, navigation
             </section>)}
             {canEdit && editing && <button className={styles.add} disabled={disabled || person.groups.length >= 40 || value.people.flatMap(p => p.groups).length >= 100}
               onClick={() => { const title = name("packingGroup"); if (title && title.length <= 100) changePerson(p => ({ ...p, groups: [...p.groups, { id: crypto.randomUUID(), name: title, items: [] }] })); }}>＋ {label("packingAddGroup")}</button>}
-            {canEdit && editing && <button className={styles.deleteTab} disabled={disabled} onClick={() => { if (confirmDelete()) void state.save({...value,people:value.people.filter(p => p.id !== person.id)}); }}>{label("packingDeletePerson")}</button>}
+            {canEdit && editing && <button className={styles.deleteTab} disabled={disabled} onClick={async () => { if (await confirmDelete()) void state.save({...value,people:value.people.filter(p => p.id !== person.id)}); }}>{label("packingDeletePerson")}</button>}
           </section>}
           {!canEdit && <p className={styles.readOnly}>{label("packingReadOnly")}</p>}
         </>}

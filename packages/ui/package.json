@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "exports": {
+    "./Dialogs/useDeleteConfirmation": "./src/Dialogs/useDeleteConfirmation.tsx",
     "./Forms/DateTimeRow": "./src/Forms/DateTimeRow.tsx",
     "./RangeSlider/RangeSlider": "./src/RangeSlider/RangeSlider.tsx",
     "./Tabs/Tabs": "./src/Tabs/Tabs.tsx",

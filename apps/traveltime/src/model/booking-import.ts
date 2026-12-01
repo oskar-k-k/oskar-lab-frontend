@@ -38,7 +38,13 @@ export function bookingToDraft(data: BookingHotelReservation, years: { checkIn: 
 }
 
 /** Opens the normal form without inventing years absent from a confirmation. */
-export function bookingToFormDraft(data: BookingHotelReservation): BookingDraft {
+export function bookingToFormDraft(data: BookingHotelReservation, tripStartDate?: string): BookingDraft {
+  if (tripStartDate) {
+    const year = Number(tripStartDate.slice(0, 4));
+    const endYear = year + (data.checkOut.date.month * 100 + data.checkOut.date.day < data.checkIn.date.month * 100 + data.checkIn.date.day ? 1 : 0);
+    const completed = bookingToDraft(data, {checkIn: String(year), checkOut: String(endYear)}, "UTC");
+    return {...completed, points: completed.points.map(point => ({...point, timeZone: ""}))};
+  }
   const point = (role: "CHECK_IN" | "CHECK_OUT", source: BookingHotelReservation["checkIn"], time: string | null): Input["points"][number] => ({
     role, date: source.date.year ? completeDate(source.date, "") : "", time,
     timeZone: "", utcOffset: null, timeMeaning: time ? role === "CHECK_IN" ? "NOT_BEFORE" : "NOT_AFTER" : "UNSPECIFIED",

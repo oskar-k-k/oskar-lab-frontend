@@ -7,8 +7,8 @@ import { bookingToFormDraft, isImportedDuplicate, type BookingDraft } from "../m
 import styles from "./BookingImport.module.css";
 import shared from "./Travel.module.css";
 
-export default function BookingImport({ disabled, entries, onContinue, onBack, onDirtyChange }: {
-  disabled: boolean; entries: readonly { reference: string; bookingSource: string }[];
+export default function BookingImport({ disabled, entries, startDate, onContinue, onBack, onDirtyChange }: {
+  startDate: string; disabled: boolean; entries: readonly { reference: string; bookingSource: string }[];
   onContinue: (draft: BookingDraft) => void; onBack: () => void; onDirtyChange: () => void;
 }) {
   const { t } = useI18n();
@@ -24,7 +24,7 @@ export default function BookingImport({ disabled, entries, onContinue, onBack, o
       const result = await importBookingFile(file, current.signal);
       if (current.signal.aborted) return;
       if (isImportedDuplicate(result.data, entries)) { setError("duplicate"); return; }
-      onDirtyChange(); onContinue(bookingToFormDraft(result.data));
+      onDirtyChange(); onContinue(bookingToFormDraft(result.data, startDate));
     } catch (reason) {
       if (!current.signal.aborted) setError(reason instanceof ImportError ? reason.code : "invalid");
     } finally { if (!current.signal.aborted) setReading(false); }
