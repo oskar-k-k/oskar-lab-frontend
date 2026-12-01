@@ -123,6 +123,43 @@ export default function BookingForm({
             defaultValue={values?.title}
           />
         </label>
+        {stay && <>
+
+                <label>
+                  {label("place")}
+                  <input
+                    name="place0"
+                    required
+                    maxLength={200}
+                    defaultValue={values?.points[0]?.placeName}
+                  />
+                </label>
+                <label>
+                  {label("address")}
+                  <input
+                    name="address0"
+                    maxLength={1000}
+                    defaultValue={values?.points[0]?.address}
+                  />
+                </label>
+                <label>
+                  {label("mapEmbedLink")}
+                  <input
+                    name="map0"
+                    maxLength={16000}
+                    defaultValue={values?.points[0]?.mapEmbedUrl ?? ""}
+                    onChange={(event) => event.currentTarget.setCustomValidity(
+                      event.currentTarget.value.trim() && !parseMapEmbedUrl(event.currentTarget.value)
+                        ? label("invalidMapEmbed") : "",
+                    )}
+                    onBlur={(event) => {
+                      const url = parseMapEmbedUrl(event.currentTarget.value);
+                      if (url) event.currentTarget.value = url;
+                    }}
+                  />
+                  <small>{label("mapEmbedHelp")}</small>
+                </label>
+                        </>}
         {!stay && !transport && (
           <label>
             <input
@@ -185,7 +222,8 @@ export default function BookingForm({
                     <input name={`timelineOffset${index}`} pattern="Z|[+-][0-9]{2}:[0-9]{2}" placeholder={point?.timelineUtcOffset ?? ""} />
                   </label>
                 </details>
-                {(!stay || index === 0) && <>
+                {!stay && <>
+
                 <label>
                   {label("place")}
                   <input
@@ -220,7 +258,7 @@ export default function BookingForm({
                   />
                   <small>{label("mapEmbedHelp")}</small>
                 </label>
-                </>}
+                                </>}
               </fieldset>
             );
           })}
