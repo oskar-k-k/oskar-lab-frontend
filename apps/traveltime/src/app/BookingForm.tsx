@@ -205,7 +205,7 @@ export default function BookingForm({
                 </div>
                 <label>
                   {label("zone")}
-                  <TimeZoneSelect name={`zone${index}`} initialZone={point?.timeZone || undefined} />
+                  <TimeZoneSelect name={`zone${index}`} initialZone={point?.timeZone || undefined} date={point?.date || startDate} />
                 </label>
                 <details>
                   <summary>{label("advancedTime")}</summary>
