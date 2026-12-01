@@ -7,6 +7,7 @@ import type { Entry } from "./TravelWorkspace";
 import { parseMapEmbedUrl } from "../model/maps";
 import { timelinePoint } from "../model/timeline";
 import { bookingTimeMeaning, bookingTimeLabel, plannedTimeLabel, editedUtcOffset } from "../model/point-time";
+import { categoryTypes, type BookingCategory, type BookingDraft } from "../model/booking-import";
 import styles from "./Travel.module.css";
 type Point = components["schemas"]["TravelPoint"];
 type Input = components["schemas"]["TravelSaveEntry"];
@@ -30,6 +31,8 @@ export default function BookingForm({
   onSave,
   onCancel,
   onDirtyChange,
+  initial,
+  category,
 }: {
   entry: Entry | null;
   startDate: string;
@@ -37,11 +40,14 @@ export default function BookingForm({
   onSave: (input: Input) => Promise<void>;
   onCancel: () => void;
   onDirtyChange?: () => void;
+  initial?: BookingDraft;
+  category?: BookingCategory;
 }) {
   const { t } = useI18n();
   const label = (key: string) => t(("travel." + key) as TranslationKey);
-  const [type, setType] = useState<Input["type"]>(entry?.type ?? "FLIGHT");
-  const [end, setEnd] = useState(entry?.points.length === 2);
+  const values = entry ?? initial;
+  const [type, setType] = useState<Input["type"]>(values?.type ?? (category ? categoryTypes[category][0] : "FLIGHT"));
+  const [end, setEnd] = useState(values?.points.length === 2);
   const stay = type === "HOTEL" || type === "APARTMENT",
     transport = ["FLIGHT", "BOAT", "TRAIN", "BUS", "TRANSFER"].includes(type);
   const roles: Point["role"][] = transport
@@ -99,7 +105,7 @@ export default function BookingForm({
             value={type}
             onChange={(event) => setType(event.target.value as Input["type"])}
           >
-            {kinds.map((kind) => (
+            {(category && !entry ? categoryTypes[category] : kinds).map((kind) => (
               <option key={kind} value={kind}>
                 {label(kind)}
               </option>
@@ -112,7 +118,7 @@ export default function BookingForm({
             name="title"
             required
             maxLength={200}
-            defaultValue={entry?.title}
+            defaultValue={values?.title}
           />
         </label>
         {!stay && !transport && (
@@ -127,7 +133,7 @@ export default function BookingForm({
         )}
         <div className={styles.columns}>
           {roles.map((role, index) => {
-            const point = entry?.points.find((value) => value.role === role);
+            const point = values?.points.find((value) => value.role === role);
             return (
               <fieldset className={styles.point} key={role}>
                 <legend>{label(role)}</legend>
@@ -243,19 +249,19 @@ export default function BookingForm({
         </div>
         <label>
           {label("bookingSource")}
-          <input name="bookingSource" maxLength={160} defaultValue={entry?.bookingSource ?? ""} />
+          <input name="bookingSource" maxLength={160} defaultValue={values?.bookingSource ?? ""} />
         </label>
         <label>
           {label("reference")}
           <input
             name="reference"
             maxLength={120}
-            defaultValue={entry?.reference}
+            defaultValue={values?.reference}
           />
         </label>
         <label>
           {label("notes")}
-          <textarea name="notes" maxLength={4000} defaultValue={entry?.notes} />
+          <textarea name="notes" maxLength={4000} defaultValue={values?.notes} />
         </label>
         <div className={styles.actions}>
           <button className={styles.primary} disabled={busy}>

@@ -1,0 +1,12 @@
+{
+  "name": "@oskar-lab/imports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser.ts"
+  },
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "dependencies": { "pdfjs-dist": "6.5.438" }
+}

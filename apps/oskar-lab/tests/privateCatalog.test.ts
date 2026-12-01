@@ -17,8 +17,8 @@ it("does not serialize the private entry for anonymous or other users, even if t
         expect([...page.props.localApps, ...page.props.initialRemoteApps].some((app:{path:string})=>app.path==="thailand")).toBe(false);
     }
 });
-it("shows the private entry once to an allowed Google account",async()=>{
+it("keeps the retired app hidden even for its former allowed account",async()=>{
     state.auth.mockResolvedValue({user:{id:"u",complete:true,provider:"google",email:"traveler@example.invalid"}});
     const page=await Home();
-    expect([...page.props.localApps, ...page.props.initialRemoteApps].filter((app:{path:string})=>app.path==="thailand")).toHaveLength(1);
+    expect([...page.props.localApps, ...page.props.initialRemoteApps].filter((app:{path:string})=>app.path==="thailand")).toHaveLength(0);
 });

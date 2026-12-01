@@ -30,7 +30,6 @@ describe("independent app routing", () => {
         vi.stubEnv("APP_2D_LAB_URL", undefined);
         vi.stubEnv("APP_INSIDE_LLM_URL", undefined);
         vi.stubEnv("APP_TIERLIST_MATCHER_URL", undefined);
-        vi.stubEnv("APP_THAILAND_URL", undefined);
         const configured = await createAppConfig("oskar-lab").rewrites();
         const routes = Array.isArray(configured) ? configured : configured.afterFiles;
         expect(routes).toContainEqual({source:"/apps/chess/:path*", destination:"http://127.0.0.1:12345/apps/chess/:path*"});
@@ -38,8 +37,7 @@ describe("independent app routing", () => {
         expect(routes).toContainEqual({source:"/apps/2d-lab/:path*", destination:"http://127.0.0.1:10038/apps/2d-lab/:path*"});
         expect(routes).toContainEqual({source:"/apps/inside-llm/:path*", destination:"http://127.0.0.1:10039/apps/inside-llm/:path*"});
         expect(routes).toContainEqual({source:"/apps/tierlist-matcher/:path*", destination:"http://127.0.0.1:10040/apps/tierlist-matcher/:path*"});
-        expect(routes).toContainEqual({source:"/apps/thailand/:path*", destination:"http://127.0.0.1:10041/apps/thailand/:path*"});
-        expect(routes).toHaveLength(12);
+        expect(routes).toHaveLength(11);
     });
 
     it("preserves the old developer-reference URL", async () => {

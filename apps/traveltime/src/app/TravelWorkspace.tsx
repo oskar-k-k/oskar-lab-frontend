@@ -9,6 +9,9 @@ import { travelRequest, TravelError } from "../services/client";
 import TravelTimeline from "./TravelTimeline";
 import TripForm from "./TripForm";
 import BookingForm from "./BookingForm";
+import BookingCategoryPicker from "./BookingCategoryPicker";
+import BookingImport from "./BookingImport";
+import type { BookingCategory, BookingDraft } from "../model/booking-import";
 import StationTimeEditor from "./StationTimeEditor";
 import PackingListDialog from "./PackingListDialog";
 import TravelNavigation, { type TravelSection } from "./TravelNavigation";
@@ -43,6 +46,8 @@ function TravelWorkspaceContent() {
   const [packingOpen, setPackingOpen] = useState(false);
   const [section, setSection] = useState<TravelSection>("trips");
   const [draftDirty, setDraftDirty] = useState(false);
+  const [addCategory, setAddCategory] = useState<BookingCategory | "import" | null>(null);
+  const [importDraft, setImportDraft] = useState<BookingDraft | undefined>();
   const [timeEdit, setTimeEdit] = useState<{entry: Entry; point: Entry["points"][number]} | null>(null);
   const [ambientMotion, setAmbientMotion] = useState(true);
   const [success, setSuccess] = useState(false);
@@ -101,7 +106,7 @@ function TravelWorkspaceContent() {
       setError("");
       setSelected(null);
       setTimeEdit(null);
-      setPackingOpen(false); setSection("timeline"); setDraftDirty(false);
+      setPackingOpen(false); setSection("timeline"); setDraftDirty(false); setAddCategory(null); setImportDraft(undefined);
       ++documentGeneration.current;
       setShare(false);
       try {
@@ -206,6 +211,7 @@ function TravelWorkspaceContent() {
     if (next === section && !packingOpen) return;
     if (draftDirty && !window.confirm(label("discardChanges"))) return;
     setDraftDirty(false); setSuccess(false); setTimeEdit(null); setNewTrip(false); setShare(false); setSelected(null); setEdit(undefined);
+    setAddCategory(null); setImportDraft(undefined);
     if (next === "packing") { setSection("timeline"); setPackingOpen(true); return; }
     setPackingOpen(false); setSection(next);
     if (next === "trips") {
@@ -213,7 +219,6 @@ function TravelWorkspaceContent() {
       setTrip(null); setEditingTimeline(false);
       window.history.replaceState(null, "", appPath("/")); void loadTrips();
     }
-    if (next === "add") setEdit(null);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   return (
@@ -268,8 +273,7 @@ function TravelWorkspaceContent() {
                   className={styles.primary}
                   disabled={writeDisabled}
                   onClick={() => {
-                    setEdit(null);
-                    setNewTrip(false);
+                    navigate("add");
                   }}
                 >
                   ＋ {label("add")}
@@ -499,14 +503,23 @@ function TravelWorkspaceContent() {
                 ))}
               </section>
             )}
-            {trip && section !== "saved" && edit !== undefined && (
+            {trip && section === "add" && trip.canEdit && !addCategory && <BookingCategoryPicker disabled={writeDisabled} onChoose={category => {
+              setAddCategory(category); setImportDraft(undefined); setEdit(category === "import" ? undefined : null);
+            }} />}
+            {trip && section === "add" && trip.canEdit && addCategory === "import" && <BookingImport
+              disabled={writeDisabled} entries={entries} onDirtyChange={() => setDraftDirty(true)}
+              onBack={() => { if (!draftDirty || window.confirm(label("discardChanges"))) { setAddCategory(null); setDraftDirty(false); } }}
+              onContinue={draft => { setImportDraft(draft); setAddCategory("hotel"); setEdit(null); setDraftDirty(true); }} />}
+            {trip && trip.canEdit && section !== "saved" && edit !== undefined && (
               <BookingForm
                 key={edit?.id ?? "new"}
                 entry={edit}
+                initial={edit ? undefined : importDraft}
+                category={section === "add" && addCategory && addCategory !== "import" ? addCategory : undefined}
                 startDate={trip.startDate}
                 busy={writeDisabled}
                 onDirtyChange={() => setDraftDirty(true)}
-                onCancel={() => { setEdit(undefined); setDraftDirty(false); setSection("timeline"); }}
+                onCancel={() => { if (!draftDirty || window.confirm(label("discardChanges"))) { setEdit(undefined); setDraftDirty(false); setAddCategory(null); setImportDraft(undefined); if (section !== "add") setSection("timeline"); } }}
                 onSave={(input) =>
                   mutate(async () => {
                     await travelRequest(

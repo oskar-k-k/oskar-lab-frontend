@@ -1,7 +1,7 @@
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 
-export const appPorts = {"oskar-lab":10030, chess:10031, "cloth-lab":10032, "neon-vault":10033, portfolio:10034, "core-design":10035, workout:10036, "room-studio":10037, "2d-lab":10038, "inside-llm":10039, "tierlist-matcher":10040, thailand:10041, traveltime:10042};
+export const appPorts = {"oskar-lab":10030, chess:10031, "cloth-lab":10032, "neon-vault":10033, portfolio:10034, "core-design":10035, workout:10036, "room-studio":10037, "2d-lab":10038, "inside-llm":10039, "tierlist-matcher":10040, traveltime:10042};
 const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 /** Configures an independently built app and optional platform routing. */
@@ -14,7 +14,7 @@ export function createAppConfig(name) {
         distDir: standalone ? ".next-standalone" : ".next",
         allowedDevOrigins: ["127.0.0.1", "localhost"],
         reactCompiler: true,
-        transpilePackages: ["@oskar-lab/query", "@oskar-lab/api", "@oskar-lab/2d-lab", "@oskar-lab/core", "@oskar-lab/ui", "@oskar-lab/i18n", "@oskar-lab/auth", "@oskar-lab/platform-shell", "@oskar-lab/config"],
+        transpilePackages: ["@oskar-lab/imports", "@oskar-lab/query", "@oskar-lab/api", "@oskar-lab/2d-lab", "@oskar-lab/core", "@oskar-lab/ui", "@oskar-lab/i18n", "@oskar-lab/auth", "@oskar-lab/platform-shell", "@oskar-lab/config"],
         turbopack: {root: workspaceRoot},
         outputFileTracingRoot: workspaceRoot,
         env: {NEXT_PUBLIC_APP_BASE_PATH: basePath},

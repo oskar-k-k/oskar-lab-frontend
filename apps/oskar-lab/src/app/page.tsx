@@ -1,7 +1,5 @@
 import {App, appsApi} from "@/lib/api/apps";
 import AppsExplorer from "./AppsExplorer";
-import {auth} from "@oskar-lab/auth/server";
-import {canAccessThailand} from "@oskar-lab/auth/privateProjects";
 
 export const dynamic = "force-dynamic";
 
@@ -67,6 +65,5 @@ async function loadRemoteApps() {
 export default async function Home() {
     const loaded = await loadRemoteApps();
     const visible = [...localApps];
-    if (canAccessThailand(await auth())) visible.unshift({id: -11, path: "thailand", title: "Thailand · Unsere Reise", description: "Eure private Reise-Timeline mit Flügen, Erlebnissen und Tickets.", thumbnail: "/apps/thailand/cover"});
     return <AppsExplorer localApps={visible} {...loaded} initialRemoteApps={loaded.initialRemoteApps.filter(app => app.path !== "thailand")} />;
 }

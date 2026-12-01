@@ -1,8 +1,21 @@
 # TravelTime
 
+## Adding and importing bookings
+
+The add button opens Hotel, Transport, Event and Import categories. The initial
+import accepts German and English Booking.com offline hotel PDFs through the shared
+`@oskar-lab/imports` package. Recognition is deterministic and versioned, with no
+AI extraction or inferred dates. Unsupported/ambiguous files are rejected.
+The browser reads the file locally; the PDF and PIN are not uploaded or saved.
+Users review the fields, explicitly supply missing years and the accommodation's
+timezone, then review the normal booking form before saving. A repeated Booking.com
+reference already loaded in the current trip is blocked at import. This is a local
+duplicate check, not a server-wide uniqueness constraint or synchronization feature.
+No schema migration or new backend endpoint is needed.
+
 Private booked-trip timelines at `/apps/traveltime` (development port 10042).
 Create a trip, add confirmed flights, stays or activities, then optionally grant read-only
-access to verified email addresses. Original `/apps/thailand` remains a separate snapshot.
+access to verified email addresses. The retired `/apps/thailand` app has been removed. TravelTime records and legacy document references are retained.
 Unknown times remain unknown. Hotels render as linked check-in/check-out milestones with
 other activities between them; transports render as connected endpoints and elapsed duration.
 Trip notes, booking references, addresses and private PDF/PNG/JPEG attachments are supported.
