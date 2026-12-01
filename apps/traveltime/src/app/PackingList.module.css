@@ -79,3 +79,8 @@
 .dialog .header .back { margin-left: auto; }
 .groupHeader .counter { margin-left: 0; flex: 0 0 auto; }
 .groupHeader h2 { flex: 0 1 auto; }
+
+.shell .content { padding-top: 6px; }
+.toolbar { min-height: 0; height: 16px; margin-bottom: 0; }
+.dialog .header .editToggle { margin-left: auto; }
+
