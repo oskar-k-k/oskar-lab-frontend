@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import type { BookingHotelReservation } from "@oskar-lab/imports";
-import { bookingToDraft, isImportedDuplicate, categoryTypes } from "../src/model/booking-import";
+import { bookingToFormDraft, bookingToDraft, isImportedDuplicate, categoryTypes } from "../src/model/booking-import";
 vi.mock("@oskar-lab/i18n/I18nProvider", () => ({ useI18n: () => ({ t: (key: string) => key }) }));
 import BookingCategoryPicker from "../src/app/BookingCategoryPicker";
 import BookingForm from "../src/app/BookingForm";
@@ -38,4 +38,14 @@ describe("import to travel draft", () => {
       expect(form).toContain(`value="${categoryTypes[category][0]}" selected=""`);
     }
   });
+});
+
+it("opens an imported hotel in the normal form without inventing missing years", () => {
+ const draft = bookingToFormDraft(dto);
+ expect(draft.type).toBe("HOTEL");
+ expect(draft.points[0].date).toBe("");
+ expect(draft.importedDates?.CHECK_IN).toBe("31.12....");
+ const html = renderToStaticMarkup(createElement(BookingForm, {entry:null,initial:draft,category:"hotel",startDate:"2026-01-01",busy:false,onSave:vi.fn(),onCancel:vi.fn()}));
+ expect(html).toContain('name="title" value="Example hotel"');
+ expect(html).toContain('type="date" name="date0" value=""');
 });

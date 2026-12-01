@@ -1,7 +1,7 @@
 import type { BookingDate, BookingHotelReservation } from "@oskar-lab/imports";
 import type { components } from "@oskar-lab/api/backend";
 type Input = components["schemas"]["TravelSaveEntry"];
-export type BookingDraft = Input;
+export type BookingDraft = Input & { importedDates?: Record<string, string> };
 export type BookingCategory = "hotel" | "transport" | "event";
 export const categoryTypes: Record<BookingCategory, Input["type"][]> = {
   hotel: ["HOTEL", "APARTMENT"], transport: ["FLIGHT", "BOAT", "TRAIN", "BUS", "TRANSFER"], event: ["ACTIVITY", "RESTAURANT", "TOUR"],
@@ -34,5 +34,20 @@ export function bookingToDraft(data: BookingHotelReservation, years: { checkIn: 
   return { type: "HOTEL", title: data.accommodation.name, reference: data.reservationNumber, bookingSource: "Booking.com",
     notes: notes.flatMap(([label, window]) => window.from && window.until ? [`${label}: ${window.from} – ${window.until}`] : []).join("\n"), version: 0,
     points: [point("CHECK_IN", start, data.checkIn.window.from), point("CHECK_OUT", end, data.checkOut.window.until)],
+  };
+}
+
+/** Opens the normal form without inventing years absent from a confirmation. */
+export function bookingToFormDraft(data: BookingHotelReservation): BookingDraft {
+  const point = (role: "CHECK_IN" | "CHECK_OUT", source: BookingHotelReservation["checkIn"], time: string | null): Input["points"][number] => ({
+    role, date: source.date.year ? completeDate(source.date, "") : "", time,
+    timeZone: "", utcOffset: null, timeMeaning: time ? role === "CHECK_IN" ? "NOT_BEFORE" : "NOT_AFTER" : "UNSPECIFIED",
+    placeName: data.accommodation.name, address: data.accommodation.address, mapEmbedUrl: null,
+    timelineDate: null, timelineTime: null, timelineUtcOffset: null,
+  });
+  return { type: "HOTEL", title: data.accommodation.name, reference: data.reservationNumber, bookingSource: "Booking.com", version: 0,
+    notes: [["Check-in",data.checkIn.window],["Check-out",data.checkOut.window]].flatMap(([label, window]) => typeof window !== "string" && window.from && window.until ? [`${label}: ${window.from} ... ${window.until}`] : []).join("\n"),
+    importedDates: Object.fromEntries([["CHECK_IN", data.checkIn], ["CHECK_OUT", data.checkOut]].map(([role, source]) => [String(role), typeof source !== "string" ? `${source.date.day}.${source.date.month}.${source.date.year ?? "..."}` : ""])),
+    points: [point("CHECK_IN",data.checkIn,data.checkIn.window.from),point("CHECK_OUT",data.checkOut,data.checkOut.window.until)],
   };
 }
