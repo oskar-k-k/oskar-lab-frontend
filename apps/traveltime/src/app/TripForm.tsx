@@ -2,6 +2,7 @@
 import { useI18n } from "@oskar-lab/i18n/I18nProvider";
 import type { components } from "@oskar-lab/api/backend";
 import type { TranslationKey } from "@oskar-lab/i18n/messages";
+import DateTimeRow from "@oskar-lab/ui/Forms/DateTimeRow";
 import styles from "./Travel.module.css";
 /** Creates or edits trip metadata while preserving the backend version contract. */
 export default function TripForm({
@@ -46,7 +47,7 @@ export default function TripForm({
             defaultValue={trip?.title}
           />
         </label>
-        <div className={styles.columns}>
+        <DateTimeRow>
           <label>
             {label("startDate")}
             <input
@@ -65,7 +66,7 @@ export default function TripForm({
               defaultValue={trip?.endDate}
             />
           </label>
-        </div>
+        </DateTimeRow>
         <label>
           {label("notes")}
           <textarea name="notes" maxLength={4000} defaultValue={trip?.notes} />

@@ -8,6 +8,7 @@ import { parseMapEmbedUrl } from "../model/maps";
 import { timelinePoint } from "../model/timeline";
 import { bookingTimeMeaning, bookingTimeLabel, plannedTimeLabel, editedUtcOffset } from "../model/point-time";
 import { categoryTypes, type BookingCategory, type BookingDraft } from "../model/booking-import";
+import DateTimeRow from "@oskar-lab/ui/Forms/DateTimeRow";
 import styles from "./Travel.module.css";
 type Point = components["schemas"]["TravelPoint"];
 type Input = components["schemas"]["TravelSaveEntry"];
@@ -137,6 +138,7 @@ export default function BookingForm({
             return (
               <fieldset className={styles.point} key={role}>
                 <legend>{label(role)}</legend>
+<DateTimeRow>
                 <label>
                   {label("date")}
                   <input
@@ -154,19 +156,12 @@ export default function BookingForm({
                     defaultValue={point?.time?.slice(0, 5)}
                   />
                 </label>
+</DateTimeRow>
                 <div className={styles.plannedFields}>
-                  <label>
-                    {label(plannedTimeLabel(type, role))}
-                    <input name={`timeline${index}`} type="time" defaultValue={point?.timelineTime?.slice(0, 5) ?? ""} />
-                    <small>{label("plannedTimeHelp")}</small>
-                  </label>
-                  <details open={Boolean(point?.timelineDate && point.timelineDate !== point.date)}>
-                    <summary>{label("differentPlannedDate")}</summary>
-                    <label>{label("plannedDate")}
-                      <input name={`timelineDate${index}`} type="date" defaultValue={point?.timelineDate && point.timelineDate !== point.date ? point.timelineDate : ""} />
-                      <small>{label("plannedDateHelp")}</small>
-                    </label>
-                  </details>
+<DateTimeRow>
+<label>{label("plannedDate")}<input name={`timelineDate${index}`} type="date" defaultValue={point?.timelineDate ?? point?.date ?? startDate} /></label>
+<label>{label(plannedTimeLabel(type, role))}<input name={`timeline${index}`} type="time" defaultValue={point?.timelineTime?.slice(0, 5) ?? ""} /></label>
+</DateTimeRow><small>{label("plannedTimeHelp")}</small>
                 </div>
                 <label>
                   {label("zone")}

@@ -1,0 +1,3 @@
+.row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0; }
+.row > * { min-width: 0; }
+.row input { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
