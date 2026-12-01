@@ -207,21 +207,7 @@ export default function BookingForm({
                   {label("zone")}
                   <TimeZoneSelect name={`zone${index}`} initialZone={point?.timeZone || undefined} date={point?.date || startDate} />
                 </label>
-                <details>
-                  <summary>{label("advancedTime")}</summary>
-                  <label>
-                    {label("offset")}
-                    <input
-                      name={`offset${index}`}
-                      pattern="Z|[+-][0-9]{2}:[0-9]{2}"
-                      placeholder={point?.utcOffset ?? ""}
-                    />
-                  </label>
-                  <label>
-                    {label("plannedOffset")}
-                    <input name={`timelineOffset${index}`} pattern="Z|[+-][0-9]{2}:[0-9]{2}" placeholder={point?.timelineUtcOffset ?? ""} />
-                  </label>
-                </details>
+
                 {!stay && <>
 
                 <label>

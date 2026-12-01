@@ -52,9 +52,7 @@ export default function StationTimeEditor({ entry, point, disabled, onClose, onS
           <input type="time" name="time" defaultValue={point.timelineTime?.slice(0,5) ?? ""} />
         </label>
 </DateTimeRow>        <small>{t("travel.plannedTimeHelp")}</small>
-        <details><summary>{t("travel.advancedTime")}</summary>
-          <label>{t("travel.offset")}<input name="offset" pattern="Z|[+-][0-9]{2}:[0-9]{2}" /></label>
-        </details>
+
       </fieldset>
       {error && <p role="alert">{t(`travel.${error}`)}</p>}
       <div className={styles.actions}>
