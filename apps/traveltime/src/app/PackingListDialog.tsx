@@ -87,7 +87,6 @@ export default function PackingListDialog({ tripId, canEdit, onClose, navigation
           </div>
           {!value.people.length && <p className={styles.empty}>{label(canEdit ? "packingEmpty" : "packingEmptyViewer")}</p>}
           {person && <section role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${person.id}`} className={styles.panel}>
-            {canEdit && editing && <button disabled={disabled} onClick={() => { const title = name("packingPerson", person.name); if (title && title.length <= 80) changePerson(p => ({ ...p, name: title })); }}>{person.name} ✎</button>}
             {!person.groups.length && <p className={styles.empty}>{label("packingNoGroups")}</p>}
             {person.groups.map(group => <section key={group.id} className={styles.group} aria-labelledby={`${id}-group-${group.id}`}>
               <header className={styles.groupHeader}>
