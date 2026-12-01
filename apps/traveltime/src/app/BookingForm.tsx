@@ -8,6 +8,7 @@ import { parseMapEmbedUrl } from "../model/maps";
 import { timelinePoint } from "../model/timeline";
 import { bookingTimeMeaning, bookingTimeLabel, plannedTimeLabel, editedUtcOffset } from "../model/point-time";
 import { categoryTypes, type BookingCategory, type BookingDraft } from "../model/booking-import";
+import TimeZoneSelect from "./TimeZoneSelect";
 import DateTimeRow from "@oskar-lab/ui/Forms/DateTimeRow";
 import styles from "./Travel.module.css";
 type Point = components["schemas"]["TravelPoint"];
@@ -167,30 +168,8 @@ export default function BookingForm({
                 </div>
                 <label>
                   {label("zone")}
-                  <input
-                    name={`zone${index}`}
-                    list={`travel-zones-${index}`}
-                    required
-                    maxLength={64}
-                    defaultValue={
-                      point?.timeZone ??
-                      Intl.DateTimeFormat().resolvedOptions().timeZone
-                    }
-                  />
+                  <TimeZoneSelect name={`zone${index}`} initialZone={point?.timeZone} />
                 </label>
-                <datalist id={`travel-zones-${index}`}>
-                  {[
-                    "Europe/Berlin",
-                    "Europe/London",
-                    "Asia/Bangkok",
-                    "Asia/Dubai",
-                    "Asia/Tokyo",
-                    "America/New_York",
-                    "UTC",
-                  ].map((zone) => (
-                    <option value={zone} key={zone} />
-                  ))}
-                </datalist>
                 <details>
                   <summary>{label("advancedTime")}</summary>
                   <label>

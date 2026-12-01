@@ -5,6 +5,7 @@ import type { TranslationKey } from "@oskar-lab/i18n/messages";
 import { ImportError, type BookingHotelReservation } from "@oskar-lab/imports";
 import { bookingToDraft, isImportedDuplicate, type BookingDraft } from "../model/booking-import";
 import styles from "./BookingImport.module.css";
+import TimeZoneSelect from "./TimeZoneSelect";
 import shared from "./Travel.module.css";
 
 export default function BookingImport({ disabled, entries, onContinue, onBack, onDirtyChange }: {
@@ -62,8 +63,8 @@ export default function BookingImport({ disabled, entries, onContinue, onBack, o
       <fieldset disabled={disabled || reading} className={styles.completion}>
         {data.checkIn.date.year === null && <label>{t("travel.importCheckInYear")}<input name="checkInYear" type="number" required min="1900" max="2200" placeholder="YYYY"/></label>}
         {data.checkOut.date.year === null && <label>{t("travel.importCheckOutYear")}<input name="checkOutYear" type="number" required min="1900" max="2200" placeholder="YYYY"/></label>}
-        <label>{t("travel.zone")}<input name="zone" required maxLength={64} placeholder="Europe/Berlin" list="import-zones" autoComplete="off"/></label>
-        <datalist id="import-zones">{["Europe/Berlin", "Europe/London", "Asia/Bangkok", "Asia/Dubai", "America/New_York", "UTC"].map(zone => <option key={zone} value={zone}/>)}</datalist>
+        <label>{t("travel.zone")}<TimeZoneSelect name="zone" /></label>
+
         <button className={shared.primary} type="submit">{t("travel.importContinue")}</button>
       </fieldset>
     </form>}
