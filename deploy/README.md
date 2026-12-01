@@ -113,3 +113,7 @@ on this server, so its process can be live while the real trip remains unavailab
 See the backend `docs/orbit-storage.md` for bytea migration, retry/deletion behavior,
 backup coordination and remaining per-user quota/retention work. Never commit or print
 `storage-config/orbit-projects.json`.
+
+## Image retention
+After a successful deployment, retain_images.py keeps the current and one previous successful image per frontend/backend using releases/history.log. Images referenced by any container are protected. Cleanup uses no force, never touches volumes or other repositories, and a cleanup failure does not invalidate a successful rollout. Install bin/retain_images.py together with bin/deploy.sh on the server.
+

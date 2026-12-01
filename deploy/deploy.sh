@@ -41,3 +41,4 @@ cp images.env "releases/$(date -u +%Y%m%dT%H%M%SZ)-$component.previous.env"
 mv "$candidate" images.env
 printf '%s %s %s\n' "$(date -u +%FT%TZ)" "$component" "$revision" >> releases/history.log
 printf 'Deployed %s %s\n' "$component" "$revision"
+python3 "$root/bin/retain_images.py" || printf 'Warning: image retention cleanup failed; deployment remains successful.\n' >&2
