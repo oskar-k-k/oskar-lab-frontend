@@ -1,5 +1,13 @@
 import { importEn, importDe } from "./imports";
 export const travelEn = {
+  "travel.savedMaps": "Google Maps link",
+  "travel.savedMapOpen": "Open map",
+  "travel.savedReferences": "References",
+  "travel.savedReferenceTitle": "Reference title",
+  "travel.savedAddReference": "Add reference",
+  "travel.savedFavorites": "Favorites · most hearts first",
+  "travel.savedHeart": "Like this idea",
+
   "travel.packingEdit": "Edit",
   ...importEn,
   "travel.departureTime": "Departure time",
@@ -193,6 +201,14 @@ export const travelEn = {
   "travel.dateOnly": "Day only",
 } as const;
 export const travelDe: Record<keyof typeof travelEn, string> = {
+  "travel.savedMaps": "Google-Maps-Link",
+  "travel.savedMapOpen": "Karte öffnen",
+  "travel.savedReferences": "Referenzen",
+  "travel.savedReferenceTitle": "Titel der Referenz",
+  "travel.savedAddReference": "Referenz hinzufügen",
+  "travel.savedFavorites": "Favoriten · meiste Herzen zuerst",
+  "travel.savedHeart": "Diese Idee merken",
+
   "travel.packingEdit": "Edit",
   ...importDe,
   "travel.departureTime": "Abflug / Abfahrt um",

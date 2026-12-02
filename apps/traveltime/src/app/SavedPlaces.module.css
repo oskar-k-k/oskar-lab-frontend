@@ -20,3 +20,19 @@
 .heading h1 { font-style: italic; }
 .card, .form { border-radius: 4px; box-shadow: 3px 5px 0 #d6cbb14d; }
 .card { border-top: 5px solid #a7b493; }
+
+.card { position: relative; }
+.card h2 { padding-right: 48px; }
+.card .heart { position: absolute; right: 12px; top: 12px; width: 48px; height: 44px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
+.card .heart svg { position: absolute; stroke: #9c4a4a; fill: #fffdf6; }
+.card .heart[aria-pressed="true"] svg { fill: #b94a57; stroke: #b94a57; }
+.heart span { position: relative; z-index: 1; font-size: 13px; }
+.heart[aria-pressed="true"] span { color: white; }
+.referenceList { margin-top: 16px; }
+.referenceList li { margin: 10px 0; }
+.mapLink { display: block !important; margin-top: 14px; }
+.references { display: grid; gap: 12px; }
+.referenceRow { display: grid; gap: 8px; border-bottom: 1px solid var(--travel-line); padding-bottom: 12px; }
+
+.savedMap { margin-top: 16px; }
+.savedMap iframe { display: block; width: 100%; height: 220px; border: 0; border-radius: 6px; margin-top: 12px; }

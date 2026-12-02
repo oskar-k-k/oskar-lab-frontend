@@ -929,14 +929,38 @@
         ],
         "type": "object"
       },
+      "TravelSavedHeart": {
+        "properties": {
+          "liked": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "TravelSavedPlace": {
         "properties": {
+          "heartCount": {
+            "format": "int32",
+            "type": "integer"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
           },
+          "liked": {
+            "type": "boolean"
+          },
+          "mapsUrl": {
+            "type": "string"
+          },
           "notes": {
             "type": "string"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/TravelSavedReference"
+            },
+            "type": "array"
           },
           "title": {
             "type": "string"
@@ -954,8 +978,12 @@
           }
         },
         "required": [
+          "heartCount",
           "id",
+          "liked",
+          "mapsUrl",
           "notes",
+          "references",
           "title",
           "tripId",
           "url",
@@ -978,6 +1006,25 @@
         "required": [
           "hasMore",
           "places"
+        ],
+        "type": "object"
+      },
+      "TravelSavedReference": {
+        "properties": {
+          "title": {
+            "maxLength": 120,
+            "minLength": 0,
+            "type": "string"
+          },
+          "url": {
+            "maxLength": 2048,
+            "minLength": 0,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "url"
         ],
         "type": "object"
       },
@@ -1042,10 +1089,23 @@
       },
       "TravelSavePlace": {
         "properties": {
-          "notes": {
-            "maxLength": 1000,
+          "mapsUrl": {
+            "maxLength": 2048,
             "minLength": 0,
             "type": "string"
+          },
+          "notes": {
+            "maxLength": 8000,
+            "minLength": 0,
+            "type": "string"
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/TravelSavedReference"
+            },
+            "maxItems": 30,
+            "minItems": 0,
+            "type": "array"
           },
           "title": {
             "maxLength": 160,
@@ -5860,6 +5920,214 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/TravelSavePlace"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/TravelSavedPlace"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request rejected; code is safe for localized feedback"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request rejected; code is safe for localized feedback"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request rejected; code is safe for localized feedback"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request rejected; code is safe for localized feedback"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request rejected; code is safe for localized feedback"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request rejected; code is safe for localized feedback"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request rejected; code is safe for localized feedback"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Request rejected; code is safe for localized feedback"
+          }
+        },
+        "security": [
+          {
+            "bridge": []
+          }
+        ],
+        "tags": [
+          "travel-controller"
+        ]
+      }
+    },
+    "/internal/travel/trips/{tripId}/saved/{placeId}/heart": {
+      "put": {
+        "operationId": "heartSavedPlace",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-User-Id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "tripId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "placeId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TravelSavedHeart"
               }
             }
           },

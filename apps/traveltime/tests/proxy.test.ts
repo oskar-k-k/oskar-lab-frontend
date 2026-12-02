@@ -95,3 +95,10 @@ it("does not accept oversized JSON writes", async () => {
   expect(response.status).toBe(413);
   expect(state.fetch).not.toHaveBeenCalled();
 });
+
+it("forwards heart votes with the verified account instead of caller identity", async () => {
+ const trip="11111111-1111-4111-8111-111111111111", place="22222222-2222-4222-8222-222222222222";
+ state.user.mockResolvedValue({id:"verified-viewer"}); state.fetch.mockResolvedValue(Response.json({}));
+ const result=await PUT(new Request(`https://lab.invalid/api/travel/${trip}/saved/${place}/heart`,{method:"PUT",headers:{origin:"https://lab.invalid","content-type":"application/json","X-User-Id":"forged"},body:JSON.stringify({liked:true})}),{params:Promise.resolve({path:[trip,"saved",place,"heart"]})});
+ expect(result.status).toBe(200);expect(state.fetch.mock.calls[0][1].headers["X-User-Id"]).toBe("verified-viewer");
+});

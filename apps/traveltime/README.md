@@ -255,3 +255,16 @@ forms and mobile navigation share the same paper/ink tokens. Decorative motion f
 reduced-motion preferences and the existing atmosphere toggle. No remote fonts, textures,
 tracking, new personal data or third-party requests are introduced by this visual update.
 The existing locally served Thailand cover is reused; artwork provenance is in ARTWORK.md.
+
+## Saved inspirations
+
+Saved ideas support up to 30 labeled HTTP(S) references, an optional Google Maps link,
+8,000 characters of notes, and one heart per authorized account. Owners edit ideas;
+existing authorized viewers can heart/unheart them. PUT heart is idempotent and uses
+server-derived identity. Hearts never accept a client-supplied user ID. Composite
+primary keys enforce one vote per account; place/account deletion cascades votes.
+All pages are loaded (maximum 500 ideas) before client-side favorites filtering and
+ranking by total heart count, so ranking does not omit later pages. External references
+remain plain links with no-referrer; they are not automatically fetched or embedded.
+Chat imports must distinguish reviewed places from unresolved source collections;
+private chat text is never committed, and no votes are inferred from chat comments.

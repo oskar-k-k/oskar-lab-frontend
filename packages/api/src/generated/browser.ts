@@ -192,6 +192,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/travel/{tripId}/saved/{placeId}/heart": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["heartSavedPlace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/travel/{tripId}/viewers": {
         parameters: {
             query?: never;
@@ -577,10 +593,18 @@ export interface components {
             timeZone: string;
             utcOffset: string | null;
         };
+        TravelSavedHeart: {
+            liked?: boolean;
+        };
         TravelSavedPlace: {
+            /** Format: int32 */
+            heartCount: number;
             /** Format: uuid */
             id: string;
+            liked: boolean;
+            mapsUrl: string;
             notes: string;
+            references: components["schemas"]["TravelSavedReference"][];
             title: string;
             /** Format: uuid */
             tripId: string;
@@ -591,6 +615,10 @@ export interface components {
         TravelSavedPlacePage: {
             hasMore: boolean;
             places: components["schemas"]["TravelSavedPlace"][];
+        };
+        TravelSavedReference: {
+            title: string;
+            url: string;
         };
         TravelSaveEntry: {
             bookingSource?: string;
@@ -604,7 +632,9 @@ export interface components {
             version: number;
         };
         TravelSavePlace: {
+            mapsUrl?: string;
             notes?: string;
+            references?: components["schemas"]["TravelSavedReference"][];
             title: string;
             url?: string;
             /** Format: int64 */
@@ -2900,6 +2930,121 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Request rejected; code is safe for localized feedback */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Request rejected; code is safe for localized feedback */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Request rejected; code is safe for localized feedback */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Request rejected; code is safe for localized feedback */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Request rejected; code is safe for localized feedback */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Request rejected; code is safe for localized feedback */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Request rejected; code is safe for localized feedback */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+            /** @description Request rejected; code is safe for localized feedback */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string;
+                    };
+                };
+            };
+        };
+    };
+    heartSavedPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: string;
+                placeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TravelSavedHeart"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TravelSavedPlace"];
+                };
             };
             /** @description Request rejected; code is safe for localized feedback */
             400: {
