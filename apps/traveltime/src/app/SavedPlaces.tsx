@@ -16,6 +16,7 @@ export default function SavedPlaces({ tripId, canEdit, onDirtyChange, onBusyChan
   const label = (key: string) => t(("travel." + key) as TranslationKey);
   const { confirmDelete, confirmation } = useDeleteConfirmation({title: label("delete"), message: label("confirmDelete"), confirm: label("delete"), cancel: label("cancel")});
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [search, setSearch] = useState("");
   const [references, setReferences] = useState<{title:string;url:string}[]>([]);
   const [places, setPlaces] = useState<SavedPlace[]>([]);
   const [editing, setEditing] = useState<SavedPlace | null | undefined>(undefined);
@@ -101,13 +102,14 @@ export default function SavedPlaces({ tripId, canEdit, onDirtyChange, onBusyChan
     </form>}
     {!loading && !places.length && !error && editing === undefined && <div className={styles.empty}><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z"/></svg><h2>{label("savedEmpty")}</h2><p>{label("savedEmptyText")}</p></div>}
     <button type="button" aria-pressed={favoritesOnly} onClick={() => setFavoritesOnly(!favoritesOnly)}>{label("savedFavorites")}</button>
-    <div className={styles.grid}>{[...places].filter(place => !favoritesOnly || place.heartCount > 0).sort((a,b) => favoritesOnly ? b.heartCount-a.heartCount || a.title.localeCompare(b.title) : 0).map(place => <article key={place.id} className={styles.card}>
+    <label className={styles.search}>{label("savedSearch")}<input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label>
+    <div className={styles.grid}>{[...places].filter(place => (!favoritesOnly || place.heartCount > 0) && `${place.title} ${place.notes}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).sort((a,b) => (favoritesOnly ? b.heartCount-a.heartCount : 0) || a.title.localeCompare(b.title)).map(place => <article key={place.id} className={styles.card}>
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4Z"/></svg>
       <button className={styles.heart} type="button" aria-pressed={place.liked} aria-label={`${label("savedHeart")} · ${place.title}`} disabled={disabled} onClick={() => {
         const previous=place;setPlaces(items=>items.map(item=>item.id===place.id?{...item,liked:!item.liked,heartCount:item.heartCount+(item.liked?-1:1)}:item));
         void write(async()=>{try {const result=await travelRequest<SavedPlace>(`/${tripId}/saved/${place.id}/heart`,"PUT",{liked:!place.liked});setPlaces(items=>items.map(item=>item.id===result.id?result:item));}catch(reason){setPlaces(items=>items.map(item=>item.id===previous.id?previous:item));throw reason;}});
       }}><svg viewBox="0 0 40 36" width="44" height="40" aria-hidden="true"><path d="M20 33 4 18C-7 6 10-5 20 7 30-5 47 6 36 18Z"/></svg><span>{place.heartCount}</span></button>
-      <h2>{place.title}</h2>{place.notes && <p>{place.notes}</p>}
+      <h2>{place.title}</h2>{place.notes && <details className={styles.referenceList}><summary>{label("notes")}</summary><p>{place.notes}</p></details>}
       {place.url && <a href={place.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{new URL(place.url).hostname} ↗<span className={styles.srOnly}> · {label("savedOpen")}</span></a>}
       {place.mapsUrl && <SavedMap url={place.mapsUrl} title={place.title} />}
       {!!place.references?.length && <details className={styles.referenceList}><summary>{label("savedReferences")} ({place.references.length})</summary><ul>{place.references.map((reference,index)=><li key={index}><a href={reference.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{reference.title} ↗</a></li>)}</ul></details>}

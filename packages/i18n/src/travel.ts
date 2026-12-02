@@ -6,6 +6,7 @@ export const travelEn = {
   "travel.savedReferenceTitle": "Reference title",
   "travel.savedAddReference": "Add reference",
   "travel.savedFavorites": "Favorites · most hearts first",
+  "travel.savedSearch": "Search ideas and notes",
   "travel.savedHeart": "Like this idea",
 
   "travel.packingEdit": "Edit",
@@ -207,6 +208,7 @@ export const travelDe: Record<keyof typeof travelEn, string> = {
   "travel.savedReferenceTitle": "Titel der Referenz",
   "travel.savedAddReference": "Referenz hinzufügen",
   "travel.savedFavorites": "Favoriten · meiste Herzen zuerst",
+  "travel.savedSearch": "Ideen und Notizen suchen",
   "travel.savedHeart": "Diese Idee merken",
 
   "travel.packingEdit": "Edit",
