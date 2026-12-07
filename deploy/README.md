@@ -30,7 +30,7 @@ ClothLab and its inference integration have been retired.
 
 Both repositories use a `production` environment, repository variables
 `DEPLOY_ENABLED=true`, `DEPLOY_HOST=167.235.153.117`, and environment secrets
-`DEPLOY_SSH_KEY` and `DEPLOY_KNOWN_HOSTS`. The frontend also needs
+`DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` and `DEPLOY_WIREGUARD_CONFIG`. The frontend also needs
 `PUBLIC_URL=https://oskarlab.dev` as a repository variable (build-time routing).
 The dedicated SSH user `oskar-lab-ci` has no Docker-group access. Its forced
 command accepts only `deploy frontend|backend <40-character SHA>` and invokes the
@@ -106,9 +106,9 @@ backend's explicit public allowlist. Private legacy files use a separate authent
 adapter; they are never anonymously exposed. Browser drafts, temporary try-on uploads,
 compiled code/fonts and database backups are not silently copied to app object storage.
 
-The default Thailand health endpoint reports migrated trip-index readiness; rolling
-deployment uses its separate liveness probe. Its original private files are still missing
-on this server, so its process can be live while the real trip remains unavailable.
+The retired Thailand container and its empty `/opt/oskar-lab/private/thailand`
+directory have been removed from the server. TravelTime is the replacement; its
+storage and database are independent of that retired directory.
 
 See the backend `docs/orbit-storage.md` for bytea migration, retry/deletion behavior,
 backup coordination and remaining per-user quota/retention work. Never commit or print
@@ -117,3 +117,31 @@ backup coordination and remaining per-user quota/retention work. Never commit or
 ## Image retention
 After a successful deployment, retain_images.py keeps the current and one previous successful image per frontend/backend using releases/history.log. Images referenced by any container are protected. Cleanup uses no force, never touches volumes or other repositories, and a cleanup failure does not invalidate a successful rollout. Install bin/retain_images.py together with bin/deploy.sh on the server.
 
+
+## WireGuard deployment access
+
+Each repository has its own WireGuard peer and private production environment secret
+`DEPLOY_WIREGUARD_CONFIG`. Frontend uses `10.77.0.10/32`, backend uses
+`10.77.0.11/32`, and the server is `10.77.0.1` on interface `wg-lilsi`.
+The operator PC is a separate peer at `10.77.0.2`; its private VPN and root SSH
+keys are never copied to GitHub. Production environments allow only branch `main`.
+
+After building, the runner installs the Ubuntu WireGuard tools, writes its private
+configuration as a root-only temporary file, and establishes the tunnel through
+`167.235.153.117:51820/udp`. Only the server VPN address is routed into it.
+The workflow checks SSH reachability and sends the image to
+`oskar-lab-ci@10.77.0.1`. `DEPLOY_HOST` remains the public server address solely
+as the SSH `HostKeyAlias`, preserving the existing pinned host-key secret.
+There is no public-SSH fallback.
+
+An always-run cleanup step removes the runner configuration and disconnects its
+tunnel. GitHub stores the private peer configuration as an encrypted environment
+secret until the operator replaces or deletes it; jobs using production receive it
+only for the deployment. Do not print it, commit it, or upload it as an artifact.
+The server retains only each runner's public key and assigned address. To revoke
+one repository's VPN access, remove its peer from the running interface and
+`/etc/wireguard/wg-lilsi.conf`, then replace/delete that repository's secret.
+
+Keep the existing public SSH route until both repositories have successfully
+deployed through WireGuard and operator recovery access has been checked. Closing
+public SSH does not limit public HTTP(S), object-storage traffic, or cloud charges.
